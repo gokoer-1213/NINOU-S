@@ -80,3 +80,15 @@ Reporté en 4a : saisie, validation, formulaires. Cache en ligne : ourlife-3.
 
 ## Prochaine étape
 Phase 4a : comptes, opérations, catégories, revenus. Données réelles seulement après la phase 4.
+
+## Phase 3 : validée par le couple (iPhone et ordinateur)
+
+## Phase 4a (code livré, à valider)
+Fait : comptes, soldes, opérations (ajout, modification, suppression, rétablissement), catégories (ajout, retrait), revenus, tableau de bord sur données réelles.
+Testé dans Chromium : 24 tests verts et un parcours de saisie complet. iPhone : à tester.
+Précisions : la nature d'une fiche est notée « kind » (le champ « type » désigne le type d'opération).
+Pas encore : renommer une catégorie, date de débit différé, avoir lié à une dépense précise, corbeille durable (annulation juste après suppression seulement).
+Cache en ligne : ourlife-4a. Saisie sur un seul appareil jusqu'à la fusion (4c).
+
+## Prochaine étape
+Phase 4b : charges récurrentes, répartition, balance détaillée, clôture mensuelle.

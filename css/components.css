@@ -8,3 +8,6 @@ input[type=file]{display:block;min-height:44px;max-width:100%}
 .field{display:block;margin:.5rem 0;font-weight:600}
 .field input{display:block;width:100%;min-height:44px;font:1rem var(--font);padding:.5rem;border-radius:.6rem;border:1px solid var(--soft);background:var(--card);color:var(--ink)}
 .code{font:700 1.15rem ui-monospace,monospace;overflow-wrap:anywhere}button:disabled{opacity:.6}nav[hidden]{display:none}
+.field select{display:block;width:100%;min-height:44px;font:1rem var(--font);border-radius:.6rem;background:var(--card);color:var(--ink)}
+.check{display:flex;align-items:center;gap:.5rem;min-height:44px}.check input{width:1.3rem;height:1.3rem}
+button.row{display:grid;grid-template-columns:1fr auto;width:100%;text-align:left;background:var(--card);color:var(--ink);font-weight:400}button.row small{color:var(--soft)}

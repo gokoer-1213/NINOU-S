@@ -1,5 +1,6 @@
 import {share,ratio,partnerBalance} from '../js/domain/balance.js';
 import {balanceOf,indicators} from '../js/domain/accounts.js';
+import {parseAmount,validDate,motifFor} from '../js/domain/validation.js';
 import {period} from '../js/domain/dates.js';
 import {demoData} from '../js/demo/demo-data.js';
 const A=[['c','C','courant'],['a','P1','courant'],['b','P2','courant'],['e','C','epargne']].map(([id,titulaire,nature])=>({id,titulaire,nature,initial:0}));
@@ -18,5 +19,8 @@ export async function run(test){
   await test('soldes = initial + revenus - dépenses (démonstration)',()=>{const d=demoData(new Date(2026,11,29)),months=period('2026-12','annee'),k=indicators(d.accounts,d.ops,months);
     const sumOf=f=>d.accounts.reduce((t,a)=>t+f(a),0);
     return sumOf(a=>balanceOf(a,d.ops,'2026-12'))===sumOf(a=>a.initial)+k.revenus-k.depenses&&k.fixes+k.variables+k.exceptionnelles===k.depenses});
+  await test('montants et dates',()=>{const bad=f=>{try{f();return false}catch{return true}};
+    return parseAmount('1 234,5')===123450&&parseAmount('0,29')===29&&bad(()=>parseAmount('-3'))&&bad(()=>parseAmount('1,234'))&&bad(()=>validDate('2026-02-30'))});
+  await test('motif de transfert',()=>motifFor(A[1],A[0])==='contribution'&&motifFor(A[0],A[2])==='retrait'&&motifFor(A[1],A[2])==='remboursement'&&motifFor(A[0],A[3])==='epargne');
   await test('périodes',()=>period('2026-05','trimestre').join()==='2026-04,2026-05,2026-06'&&period('2026-05','annee').length===12);
 }

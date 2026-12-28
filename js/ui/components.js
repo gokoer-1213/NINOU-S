@@ -19,3 +19,13 @@ export function action(label,status,fn){
   return b;
 }
 export const status=()=>el('p',{className:'status',role:'status'});
+export function select(label,options,value,onchange){
+  const input=el('select',{},...options.map(([v,t])=>el('option',{value:v,textContent:t})));
+  if(value!=null)input.value=value;
+  if(onchange)input.onchange=()=>onchange(input.value);
+  return {input,node:el('label',{className:'field'},label,input)};
+}
+export function check(label,checked){
+  const input=el('input',{type:'checkbox',checked:!!checked});
+  return {input,node:el('label',{className:'check'},input,' '+label)};
+}

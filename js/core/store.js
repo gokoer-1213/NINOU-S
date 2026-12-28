@@ -31,6 +31,7 @@ export function createStore(db){
     exists:async()=>!!await db.meta('header'),
     isOpen:()=>!!key,
     get:id=>data.get(id),
+    all:kind=>[...data.values()].filter(r=>r.kind===kind&&!r.supprime),
     lock(){key=null;header=null;data=new Map()},
     async create(phrase,code){
       checkPhrase(phrase);
