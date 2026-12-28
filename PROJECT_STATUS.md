@@ -53,3 +53,19 @@ Phase 2a : structure, thème, navigation, installation, 12 tests (ARCHITECTURE �
 Appareils : 2 iPhone, Mac, Windows. Les tests Android ne s'appliquent pas.
 Fichiers : voir le zip (dont js/diagnostic.js, ajouté pour les tests 11 et 12, et INSTALLATION.md).
 Vérifié ici : syntaxe JavaScript et manifeste seulement. Les 12 tests sont à faire.
+
+## Validation 2a (28/12/2026)
+- Publiée : https://gokoer-1213.github.io/NINOU-S/ (17 fichiers vérifiés présents).
+- Le couple indique que tout fonctionne sur les 2 iPhone, le Mac et le PC.
+- Incident résolu : dossiers perdus à l'envoi par le web ; utiliser GitHub Desktop.
+- sw.js en ligne : ourlife-v2 (ou plus). Toute nouvelle livraison devra augmenter ce numéro.
+
+## Prochaine étape
+Phase 2b : chiffrement, base locale, verrouillage, sauvegarde et restauration.
+
+## Phase 2b (code livré, à valider sur appareils)
+Fait : coffre chiffré, phrase et clé de secours, verrouillage, sauvegarde, restauration, prénoms.
+Testé dans Chromium : 16 tests automatiques et une restauration vers un second profil. Safari et iPhone : à tester.
+Écarts avec ARCHITECTURE.md : sauvegarde intégrée à core/store.js ; views/lock.js et views/backup-ui.js ajoutés ; diagnostic.js retiré.
+Reporté en phase 3 : money.js, dates.js, validation.js, forms.js, migrations.js, export CSV de secours (4c).
+Pas encore : attente croissante après essais ratés ; réglage du délai de verrouillage.
