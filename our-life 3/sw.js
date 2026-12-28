@@ -1,0 +1,12 @@
+const CACHE='ourlife-2b';
+const FILES=['./','./index.html','./manifest.webmanifest','./css/tokens.css','./css/base.css','./css/components.css','./css/views.css',
+'./js/app.js','./js/router.js','./js/pwa.js','./js/core/crypto.js','./js/core/db.js','./js/core/store.js','./js/core/session.js','./js/views/lock.js','./js/views/parametres.js','./js/views/backup-ui.js','./js/ui/components.js',
+'./assets/icons/icon-180.png','./assets/icons/icon-192.png','./assets/icons/icon-512.png'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'}))))));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('ourlife-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>clients.claim())));
+self.addEventListener('message',e=>{if(e.data==='SKIP')skipWaiting()});
+self.addEventListener('fetch',e=>{
+  const url=new URL(e.request.url);
+  if(e.request.method!=='GET'||url.origin!==location.origin||url.pathname.includes('/tests/'))return;
+  e.respondWith(caches.open(CACHE).then(async c=>(await c.match(e.request,{ignoreSearch:true}))||fetch(e.request)));
+});

@@ -1,0 +1,79 @@
+import * as C from './crypto.js';
+const keyAad=h=>'ourlife|1|'+h.vault;
+const recAad=(h,id)=>keyAad(h)+'|'+id;
+export function checkPhrase(p){
+  if(p.trim().split(/[\s-]+/).length<5||p.trim().length<20)throw Error('Choisissez au moins 5 mots (20 caractères au minimum).');
+}
+function checkHeader(h){
+  if(h?.format!=='ourlife'||h.v!==1||!h.vault||!(h.iterations>=C.ITER&&h.iterations<=5e6))throw Error('Format non reconnu ou plus récent : mettez l’application à jour.');
+}
+async function rawKey(h,secret){
+  for(const kind of ['pass','rec']){
+    try{
+      const key=kind==='pass'?await C.passKey(secret,C.unb64(h.salt),h.iterations):await C.recoveryKey(secret,C.unb64(h.rsalt));
+      return {raw:await C.open(key,h[kind],keyAad(h)),kind};
+    }catch{}
+  }
+  throw Error('Phrase secrète ou clé de secours incorrecte.');
+}
+async function wrapPhrase(h,raw,phrase){
+  const salt=C.random(16);
+  return {...h,salt:C.b64(salt),iterations:C.ITER,pass:await C.seal(await C.passKey(phrase,salt),raw,keyAad(h))};
+}
+export function createStore(db){
+  let key=null,header=null,data=new Map();
+  const load=async(h,records,k)=>{
+    const map=new Map();
+    for(const r of records)map.set(r.id,await C.openJson(k,r,recAad(h,r.id)));
+    return map;
+  };
+  const api={
+    exists:async()=>!!await db.meta('header'),
+    isOpen:()=>!!key,
+    get:id=>data.get(id),
+    lock(){key=null;header=null;data=new Map()},
+    async create(phrase,code){
+      checkPhrase(phrase);
+      if(await api.exists())throw Error('Un coffre existe déjà sur cet appareil.');
+      const raw=C.random(32),rsalt=C.random(16);
+      let h={format:'ourlife',v:1,vault:crypto.randomUUID(),rsalt:C.b64(rsalt)};
+      h=await wrapPhrase(h,raw,phrase);
+      h.rec=await C.seal(await C.recoveryKey(code,rsalt),raw,keyAad(h));
+      await db.replaceAll(h,[]);
+      key=await C.dataKey(raw);header=h;raw.fill(0);
+    },
+    async unlock(secret){
+      const h=await db.meta('header');checkHeader(h);
+      const {raw,kind}=await rawKey(h,secret),k=await C.dataKey(raw);
+      data=await load(h,await db.records(),k);key=k;header=h;raw.fill(0);
+      return kind;
+    },
+    async save(id,value){
+      if(!key)throw Error('Coffre verrouillé.');
+      const record={...value,id,modifieLe:new Date().toISOString(),rev:crypto.randomUUID(),ancetres:[...(data.get(id)?.ancetres||[]),data.get(id)?.rev].filter(Boolean).slice(-50)};
+      await db.put({id,...await C.sealJson(key,record,recAad(header,id))});
+      data.set(id,record);
+    },
+    async changePhrase(secret,phrase){
+      checkPhrase(phrase);
+      const h=await db.meta('header'),{raw}=await rawKey(h,secret),next=await wrapPhrase(h,raw,phrase);
+      raw.fill(0);await db.setMeta('header',next);if(key)header=next;
+    },
+    async backup(){
+      if(!key)throw Error('Coffre verrouillé.');
+      const h=await db.meta('header');
+      const body=await C.sealJson(key,{date:new Date().toISOString(),records:await db.records()},JSON.stringify(h));
+      return JSON.stringify({header:h,body});
+    },
+    async readBackup(text,secret){
+      let file;try{file=JSON.parse(text)}catch{throw Error('Ce fichier n’est pas une sauvegarde Our Life.')}
+      const h=file.header;checkHeader(h);
+      const {raw}=await rawKey(h,secret),k=await C.dataKey(raw);raw.fill(0);
+      let body;try{body=await C.openJson(k,file.body,JSON.stringify(h))}catch{throw Error('Sauvegarde abîmée ou modifiée.')}
+      await load(h,body.records,k);
+      return {header:h,records:body.records,date:body.date};
+    },
+    async restore(b){await db.replaceAll(b.header,b.records);api.lock()}
+  };
+  return api;
+}
