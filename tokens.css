@@ -1,0 +1,5 @@
+:root{color-scheme:light dark;--bg:#f5f3fa;--card:#fff;--ink:#241a33;--soft:#665c78;--accent:#6b3f91;
+--font:system-ui,-apple-system,"Segoe UI",sans-serif;--title:ui-rounded,"SF Pro Rounded",var(--font)}
+@media(prefers-color-scheme:dark){:root{--bg:#17111f;--card:#241b30;--ink:#f3eefa;--soft:#b7abc8;--accent:#c49bea}}
+[data-space=finances]{--accent:#7c5ce0}[data-space=courses]{--accent:#23875a}
+[data-space=projets]{--accent:#c96a14}[data-space=sorties]{--accent:#10808c}[data-space=animaux]{--accent:#c2417a}
