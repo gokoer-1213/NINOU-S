@@ -119,3 +119,10 @@ Changer la phrase sur une session ouverte demande l'ancienne phrase ou la clé d
 12. Aucune phrase ni donnée en clair dans IndexedDB.
 
 Les tests utilisent une base séparée et ne touchent jamais vos données.
+
+## 12. Face ID / Touch ID (facultatif, par appareil)
+- Clé d'accès (WebAuthn) avec extension PRF : elle fournit un secret qui enveloppe la clé de données. Aucune donnée biométrique n'est lue par l'application.
+- Le bloc protégé reste sur l'appareil et ne figure pas dans les sauvegardes. La clé d'accès peut être synchronisée par le trousseau iCloud.
+- La phrase et la clé de secours restent valables et nécessaires (restauration, nouvel appareil).
+- **Risque accru :** une personne qui connaît le code de l'appareil peut ouvrir l'application.
+- Changer la phrase ne désactive pas Face ID : désactivez-le dans les Paramètres après une fuite ou le prêt d'un appareil.

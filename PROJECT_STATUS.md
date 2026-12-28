@@ -92,3 +92,9 @@ Cache en ligne : ourlife-4a. Saisie sur un seul appareil jusqu'à la fusion (4c)
 
 ## Prochaine étape
 Phase 4b : charges récurrentes, répartition, balance détaillée, clôture mensuelle.
+
+## Ajout demandé avant la 4b : Face ID (code livré, à tester sur iPhone)
+Testé dans Chromium avec un capteur simulé. Fichiers : core/bio.js, views/bio-ui.js. Cache : ourlife-4a-faceid.
+
+## Demande à trancher : accès aux banques
+Contraire à l'exigence initiale « aucune connexion bancaire automatique ». Proposition : import des relevés (CSV/OFX), sans connexion. En attente de votre choix et du nom de vos banques.

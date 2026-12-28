@@ -1,6 +1,6 @@
-const CACHE='ourlife-4a';
+const CACHE='ourlife-4a-faceid';
 const FILES=['./','./index.html','./manifest.webmanifest','./css/tokens.css','./css/base.css','./css/components.css','./css/views.css',
-'./js/app.js','./js/router.js','./js/pwa.js','./js/domain/validation.js','./js/views/finances.js','./js/domain/money.js','./js/domain/dates.js','./js/domain/accounts.js','./js/domain/balance.js','./js/demo/demo-data.js','./js/ui/charts.js','./js/views/dashboard.js','./js/core/crypto.js','./js/core/db.js','./js/core/store.js','./js/core/session.js','./js/views/lock.js','./js/views/parametres.js','./js/views/backup-ui.js','./js/ui/components.js',
+'./js/app.js','./js/router.js','./js/pwa.js','./js/domain/validation.js','./js/views/finances.js','./js/domain/money.js','./js/domain/dates.js','./js/domain/accounts.js','./js/domain/balance.js','./js/demo/demo-data.js','./js/ui/charts.js','./js/views/dashboard.js','./js/core/crypto.js','./js/core/bio.js','./js/views/bio-ui.js','./js/core/db.js','./js/core/store.js','./js/core/session.js','./js/views/lock.js','./js/views/parametres.js','./js/views/backup-ui.js','./js/ui/components.js',
 './assets/icons/icon-180.png','./assets/icons/icon-192.png','./assets/icons/icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'}))))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('ourlife-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>clients.claim())));

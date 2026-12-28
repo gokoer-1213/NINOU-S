@@ -2,7 +2,8 @@ import {el,card,button,field,action,status} from '../ui/components.js';
 import {newRecoveryCode} from '../core/crypto.js';
 import {checkPhrase} from '../core/store.js';
 import {restoreCard} from './backup-ui.js';
-export async function lockScreen(view,store,after){
+import * as bio from '../core/bio.js';
+export async function lockScreen(view,store,after,db){
   const out=status();
   if(await store.exists()){
     const secret=field('Phrase secrète ou clé de secours'),next=el('div');
@@ -14,7 +15,12 @@ export async function lockScreen(view,store,after){
       return 'Clé de secours acceptée. Choisissez une nouvelle phrase.';
     });
     secret.input.onkeydown=e=>{if(e.key==='Enter')go.click()};
-    view.replaceChildren(el('h1',{textContent:'Our Life est verrouillée'}),card('Ouvrir',secret.node,go,next,out));
+    const entry=await db.meta('bio');
+    const face=bio.supported()&&entry&&entry.vault===await store.vaultId()?action('Ouvrir avec Face ID',out,async()=>{
+      const secretBytes=await bio.secretFor(entry);
+      await store.unlockRaw(await bio.release(secretBytes,entry));after();
+    }):'';
+    view.replaceChildren(el('h1',{textContent:'Our Life est verrouillée'}),card('Ouvrir',face,secret.node,go,next,out));
     return;
   }
   const a=field('Phrase secrète (5 mots au moins)'),b=field('Répétez la phrase'),step=el('div');

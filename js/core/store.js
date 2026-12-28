@@ -49,6 +49,13 @@ export function createStore(db){
       data=await load(h,await db.records(),k);key=k;header=h;raw.fill(0);
       return kind;
     },
+    vaultId:async()=>(await db.meta('header'))?.vault,
+    async rawKeyFrom(secret){return (await rawKey(await db.meta('header'),secret)).raw},
+    async unlockRaw(raw){
+      const h=await db.meta('header');checkHeader(h);
+      const k=await C.dataKey(raw);raw.fill(0);
+      data=await load(h,await db.records(),k);key=k;header=h;
+    },
     async save(id,value){
       if(!key)throw Error('Coffre verrouillé.');
       const record={...value,id,modifieLe:new Date().toISOString(),rev:crypto.randomUUID(),ancetres:[...(data.get(id)?.ancetres||[]),data.get(id)?.rev].filter(Boolean).slice(-50)};

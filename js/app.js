@@ -13,7 +13,7 @@ const PHONE=['accueil','finances','courses'];
 const link=(id,icon,label,className='')=>el('a',{href:'#/'+id,className},el('span',{textContent:icon,ariaHidden:'true'}),label);
 let store,db;
 async function render(){
-  if(!store.isOpen()){resetDashboard();nav.hidden=true;document.title='Our Life';return lockScreen(view,store,render)}
+  if(!store.isOpen()){resetDashboard();nav.hidden=true;document.title='Our Life';return lockScreen(view,store,render,db)}
   nav.hidden=false;
   const id=resolve(location.hash);
   const [,,label,text]=SPACES.find(s=>s[0]===id)||[0,0,'Plus','Les autres espaces.'];
