@@ -1,4 +1,4 @@
-const CACHE='ourlife-v1';
+const CACHE='ourlife-v2';
 const FILES=['./','./index.html','./manifest.webmanifest','./css/tokens.css','./css/base.css','./css/components.css','./css/views.css',
 './js/app.js','./js/router.js','./js/pwa.js','./js/diagnostic.js','./js/ui/components.js',
 './assets/icons/icon-180.png','./assets/icons/icon-192.png','./assets/icons/icon-512.png'];
