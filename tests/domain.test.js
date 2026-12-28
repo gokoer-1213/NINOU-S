@@ -1,6 +1,8 @@
 import {share,ratio,partnerBalance} from '../js/domain/balance.js';
 import {balanceOf,indicators} from '../js/domain/accounts.js';
 import {parseAmount,validDate,motifFor} from '../js/domain/validation.js';
+import {dueDates,pending} from '../js/domain/recurrence.js';
+import {close,ratios,closingError} from '../js/domain/closure.js';
 import {period} from '../js/domain/dates.js';
 import {demoData} from '../js/demo/demo-data.js';
 const A=[['c','C','courant'],['a','P1','courant'],['b','P2','courant'],['e','C','epargne']].map(([id,titulaire,nature])=>({id,titulaire,nature,initial:0}));
@@ -22,5 +24,10 @@ export async function run(test){
   await test('montants et dates',()=>{const bad=f=>{try{f();return false}catch{return true}};
     return parseAmount('1 234,5')===123450&&parseAmount('0,29')===29&&bad(()=>parseAmount('-3'))&&bad(()=>parseAmount('1,234'))&&bad(()=>validDate('2026-02-30'))});
   await test('motif de transfert',()=>motifFor(A[1],A[0])==='contribution'&&motifFor(A[0],A[2])==='retrait'&&motifFor(A[1],A[2])==='remboursement'&&motifFor(A[0],A[3])==='epargne');
+  await test('échéances : fins de mois et fréquence',()=>dueDates({debut:'2026-01-31',frequence:1},'2026-03-31').join()==='2026-01-31,2026-02-28,2026-03-31'&&dueDates({debut:'2026-01-05',frequence:3},'2026-12-31').length===4);
+  await test('échéance déjà traitée non reproposée',()=>pending([{id:'r',debut:'2026-01-05',frequence:1}],'2026-02-10',id=>id==='rec:r:2026-01').length===1);
+  await test('ratio figé après clôture',()=>{const rev=(m,x,c)=>({type:'revenu',montant:x,compte:c,date:m+'-02'});
+    const ops=[rev('2026-01',2400,'a'),rev('2026-01',1600,'b')],c=close(A,ops,'2026-01');
+    ops.push(rev('2026-01',9999,'b'));return c.r===0.6&&ratios(A,ops,[c])('2026-01')===0.6&&closingError('2026-03',[...ops,rev('2026-02',1,'a')],[c],'2026-12')!==null});
   await test('périodes',()=>period('2026-05','trimestre').join()==='2026-04,2026-05,2026-06'&&period('2026-05','annee').length===12);
 }

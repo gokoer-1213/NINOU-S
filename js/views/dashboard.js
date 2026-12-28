@@ -3,7 +3,9 @@ import {chart} from '../ui/charts.js';
 import {euro,sum} from '../domain/money.js';
 import {iso,addMonths,period,monthName,day} from '../domain/dates.js';
 import {balanceOf,indicators} from '../domain/accounts.js';
-import {ratioFor,partnerBalance} from '../domain/balance.js';
+import {partnerBalance} from '../domain/balance.js';
+import {ratios} from '../domain/closure.js';
+import {pending} from '../domain/recurrence.js';
 import {demoData} from '../demo/demo-data.js';
 let demo=null,kind='mois',month=iso(new Date()).slice(0,7);
 export const resetDashboard=()=>{demo=null};
@@ -13,7 +15,7 @@ export function dashboard(store){
     box.replaceChildren();
     const names=store.get('reglages')||{},n1=names.prenom1||'Partenaire 1',n2=names.prenom2||'Partenaire 2';
     const accounts0=store.all('compte');
-    const data=accounts0.length?{accounts:accounts0,ops:store.all('op'),budgets:{},goals:[],upcoming:[]}:demo;
+    const data=accounts0.length?{accounts:accounts0,ops:store.all('op'),budgets:{},goals:[],closures:store.all('cloture'),upcoming:pending(store.all('recurrence'),iso(new Date(Date.now()+30*864e5)),id=>store.get(id)).slice(0,8).map(d=>[d.date,`${d.rec.libelle} : ${euro(d.rec.montant)}`])}:demo;
     if(!data){
       box.append(card('Aucune donnée pour l’instant',el('p',{textContent:'Créez vos comptes dans Finances, ou explorez d’abord avec des chiffres inventés.'}),
         button('Voir la démonstration',()=>{demo=demoData();draw()})));
@@ -23,7 +25,7 @@ export function dashboard(store){
     const shown=kind==='mois'?[-5,-4,-3,-2,-1,0].map(i=>addMonths(month,i)):months;
     const k=indicators(accounts,ops,months),series=shown.map(m=>indicators(accounts,ops,[m])),labels=shown.map(m=>monthName(m));
     const total=(m,filter)=>sum(accounts.filter(filter),a=>balanceOf(a,ops,m));
-    const owed=partnerBalance(accounts,ops,end,m=>ratioFor(accounts,ops,m));
+    const owed=partnerBalance(accounts,ops,end,ratios(accounts,ops,data.closures||[]));
     const tile=(label,value)=>el('div',{className:'tile'},el('small',{textContent:label}),el('strong',{textContent:value}));
     const bar=(label,value,max,text)=>el('label',{className:'gauge'},el('span',{textContent:label+' : '+text}),el('progress',{max:max||1,value:Math.max(0,value)}));
     const list=rows=>el('ul',{},...rows.map(t=>el('li',{textContent:t})));

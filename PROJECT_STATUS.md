@@ -98,3 +98,15 @@ Testé dans Chromium avec un capteur simulé. Fichiers : core/bio.js, views/bio-
 
 ## Demande à trancher : accès aux banques
 Contraire à l'exigence initiale « aucune connexion bancaire automatique ». Proposition : import des relevés (CSV/OFX), sans connexion. En attente de votre choix et du nom de vos banques.
+
+## Banques : import de relevés retenu (pas de connexion). Noms des banques à fournir.
+
+## Phase 4b (code livré, à valider)
+Fait : récurrences avec échéances à confirmer, répartition, balance détaillée, clôture avec ratio figé, réouverture du dernier mois clos, historique.
+Testé dans Chromium : 27 tests verts et un parcours (saisie, échéance, clôture). iPhone : à tester.
+Précisions : avant clôture, le ratio provisoire est celui de la dernière clôture ; sans clôture, moyenne en direct.
+Pas encore : budgets par catégorie (à faire en 4c).
+Cache en ligne : ourlife-4b.
+
+## Prochaine étape
+Phase 4c : épargne et projections, import CSV/OFX, export, fusion entre appareils, budgets par catégorie.

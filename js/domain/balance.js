@@ -9,7 +9,8 @@ export function ratioFor(accounts,ops,month){
   return ratio(income('P1'),income('P2'));
 }
 // Positif : P2 doit à P1
-export function partnerBalance(accounts,ops,until,ratioOf){
+export const partnerBalance=(...args)=>balanceDetail(...args).total;
+export function balanceDetail(accounts,ops,until,ratioOf){
   const holder=new Map(accounts.map(a=>[a.id,a.titulaire])),months={};
   let direct=0,adjust=0;
   for(const o of ops){
@@ -34,5 +35,6 @@ export function partnerBalance(accounts,ops,until,ratioOf){
     }
   }
   // A.C est ignoré : seuls les apports des deux partenaires comptent
-  return sum(Object.entries(months),([m,A])=>A.P1-roundC(ratioOf(m)*(A.P1+A.P2)))+adjust+direct;
+  const rows=Object.entries(months).sort().map(([mois,A])=>{const r=ratioOf(mois);return {mois,P1:A.P1,P2:A.P2,r,ecart:A.P1-roundC(r*(A.P1+A.P2))}});
+  return {rows,adjust,direct,total:sum(rows,x=>x.ecart)+adjust+direct};
 }

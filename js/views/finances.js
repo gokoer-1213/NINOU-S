@@ -4,6 +4,8 @@ import {iso,day,addMonths,monthName} from '../domain/dates.js';
 import {balanceOf} from '../domain/accounts.js';
 import {parseAmount,validDate,motifFor,isDuplicate} from '../domain/validation.js';
 
+import {charges} from './charges.js';
+import {balanceView} from './balance.js';
 export const DEFAULTS={depense:['Courses','Logement','Énergie','Eau','Internet et téléphone','Assurances','Mutuelle','Abonnements','Impôts','Restaurants','Essence','Loisirs','Animaux','Santé','Shopping','Voyages','Autres'],revenu:['Salaire','Prime','Complémentaire','Autre']};
 const TYPES=[['depense','Dépense'],['revenu','Revenu'],['transfert','Transfert'],['avoir','Remboursement reçu (magasin, mutuelle)'],['ajustement','Correction de solde']];
 const NATURES=[['courant','Courant'],['epargne','Épargne'],['especes','Espèces'],['titres','Titres-restaurant']];
@@ -17,9 +19,11 @@ export function finances(store){
   const draw=()=>{
     const accounts=store.all('compte'),ops=store.all('op'),n=names(),name=id=>accounts.find(a=>a.id===id)?.nom||'?';
     const go=t=>{tab=t;draft=null;draw()};
-    box.replaceChildren(el('div',{},...[['ops','Opérations'],['comptes','Comptes'],['cats','Catégories']].map(([id,l])=>{const b=button(l,()=>go(id));b.ariaPressed=String(tab===id);return b})));
+    box.replaceChildren(el('div',{},...[['ops','Opérations'],['comptes','Comptes'],['charges','Récurrences'],['balance','Balance'],['cats','Catégories']].map(([id,l])=>{const b=button(l,()=>go(id));b.ariaPressed=String(tab===id);return b})));
     if(tab==='comptes')return comptes(accounts,ops,n);
     if(tab==='cats')return categories();
+    if(tab==='charges')return box.append(...charges(store,cats(),n,draw,draft,d=>{draft=d;draw()}));
+    if(tab==='balance')return box.append(...balanceView(store,n,month,m=>{month=m;draw()},draw));
     if(!accounts.some(a=>!a.archive))return box.append(card('Commencez par vos comptes',button('Créer un compte',()=>go('comptes'))));
     if(draft)return form(accounts,ops,n);
     box.append(button('+ Ajouter une opération',()=>{draft={type:'depense',date:iso(new Date())};draw()}));
