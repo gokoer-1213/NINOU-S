@@ -1,5 +1,5 @@
 export const SPACES=[
-['accueil','🏠','Accueil','Votre vue d’ensemble arrivera en phase 3.'],
+['accueil','🏠','Accueil','Vue d’ensemble du foyer.'],
 ['finances','💶','Finances','Comptes, opérations et balance arriveront en phase 4.'],
 ['courses','🛒','Courses','Liste, repas et recettes arriveront en phase 5.'],
 ['projets','🎯','Projets','Vos objectifs arriveront en phase 6.'],

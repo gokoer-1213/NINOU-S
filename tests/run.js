@@ -10,4 +10,5 @@ await test('tous les fichiers hors ligne existent',async()=>{
   await Promise.all(list.map(f=>get(f.slice(3,-1))));return true});
 await test('aucun chemin commençant par /',async()=>!/(href|src)="\//.test(await get('index.html'))&&!/"(src|start_url|scope)":"\//.test(await get('manifest.webmanifest')));
 await import('./crypto.test.js').then(m=>m.run(test));
+await import('./domain.test.js').then(m=>m.run(test));
 out.append(Object.assign(document.createElement('li'),{textContent:'Terminé'}));

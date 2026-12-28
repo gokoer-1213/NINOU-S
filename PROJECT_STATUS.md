@@ -69,3 +69,14 @@ Testé dans Chromium : 16 tests automatiques et une restauration vers un second 
 Écarts avec ARCHITECTURE.md : sauvegarde intégrée à core/store.js ; views/lock.js et views/backup-ui.js ajoutés ; diagnostic.js retiré.
 Reporté en phase 3 : money.js, dates.js, validation.js, forms.js, migrations.js, export CSV de secours (4c).
 Pas encore : attente croissante après essais ratés ; réglage du délai de verrouillage.
+
+## Phase 2b : validée par le couple (« tout est ok », fichiers vérifiés en ligne)
+
+## Phase 3 (code livré, à valider)
+Fait : modèle comptes et opérations, balance, tableau de bord, graphiques, filtres, démonstration.
+Testé dans Chromium (360 px) : 22 tests verts, démonstration affichée puis effacée.
+Écarts : la démonstration reste en mémoire (rien n'est enregistré) au lieu d'une base séparée ; échéances, objectifs et sorties sont des exemples jusqu'aux phases 4, 6 et 7 ; ratio calculé en direct jusqu'à la clôture (4b).
+Reporté en 4a : saisie, validation, formulaires. Cache en ligne : ourlife-3.
+
+## Prochaine étape
+Phase 4a : comptes, opérations, catégories, revenus. Données réelles seulement après la phase 4.
