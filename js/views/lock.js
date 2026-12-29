@@ -3,7 +3,9 @@ import {newRecoveryCode} from '../core/crypto.js';
 import {checkPhrase} from '../core/store.js';
 import {restoreCard} from './backup-ui.js';
 import * as bio from '../core/bio.js';
+let launched=false;
 export async function lockScreen(view,store,after,db){
+  if(!await store.exists())launched=true;
   const out=status();
   if(await store.exists()){
     const secret=field('Phrase secrète ou clé de secours'),next=el('div');
@@ -16,11 +18,14 @@ export async function lockScreen(view,store,after,db){
     });
     secret.input.onkeydown=e=>{if(e.key==='Enter')go.click()};
     const entry=await db.meta('bio');
-    const face=bio.supported()&&entry&&entry.vault===await store.vaultId()?action('Ouvrir avec Face ID',out,async()=>{
-      const secretBytes=await bio.secretFor(entry);
-      await store.unlockRaw(await bio.release(secretBytes,entry));after();
-    }):'';
-    view.replaceChildren(el('h1',{textContent:'Our Life est verrouillée'}),card('Ouvrir',face,secret.node,go,next,out));
+    const usable=bio.supported()&&entry&&entry.vault===await store.vaultId(),first=!launched;launched=true;
+    const open=async()=>{await store.unlockRaw(await bio.release(await bio.secretFor(entry),entry));after()};
+    const face=usable?action('Ouvrir avec Face ID / Touch ID',out,open):'';
+    if(face)face.classList.add('wide-button');
+    const manual=[secret.node,go,next];
+    view.replaceChildren(el('h1',{textContent:'Our Life est verrouillée'}),card('Ouvrir',face,...(usable?[el('details',{},el('summary',{textContent:'Utiliser la phrase ou la clé de secours'}),...manual)]:manual),out));
+    // À l'ouverture de l'application seulement : si Safari exige un toucher, le bouton reste là
+    if(usable&&first)open().catch(()=>{});
     return;
   }
   const a=field('Phrase secrète (5 mots au moins)'),b=field('Répétez la phrase'),step=el('div');

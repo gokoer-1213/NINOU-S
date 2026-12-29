@@ -10,11 +10,11 @@ import {projects} from './views/projets.js';
 import {outings} from './views/sorties.js';
 import {pets} from './views/animaux.js';
 import {assistant} from './views/assistant.js';
+import {home} from './views/accueil.js';
 import {finances} from './views/finances.js';
 import {parametres} from './views/parametres.js';
 import {startPwa} from './pwa.js';
 const view=document.querySelector('#view'),nav=document.querySelector('#nav');
-const PHONE=['accueil','finances','courses'];
 const link=(id,icon,label,className='')=>el('a',{href:'#/'+id,className},el('span',{textContent:icon,ariaHidden:'true'}),label);
 let store,db;
 async function render(){
@@ -24,14 +24,12 @@ async function render(){
   const [,,label,text]=SPACES.find(s=>s[0]===id)||[0,0,'Plus','Les autres espaces.'];
   document.body.dataset.space=id;
   document.title=label+', Our Life';
-  nav.replaceChildren(...SPACES.map(([i,icon,name])=>link(i,icon,name,PHONE.includes(i)?'':'wide')),link('plus','⋯','Plus','narrow'));
-  nav.querySelectorAll('a').forEach(a=>{
-    const target=a.hash.slice(2);
-    if(target===id||(target==='plus'&&!PHONE.includes(id)))a.setAttribute('aria-current','page');
-  });
+  const current=SPACES.find(s=>s[0]===id)||SPACES[0];
+  const links=()=>SPACES.map(([i,icon,name])=>{const a=link(i,icon,name);if(i===id)a.setAttribute('aria-current','page');return a});
+  nav.replaceChildren(...links(),el('details',{className:'menu'},el('summary',{textContent:'☰  '+current[1]+' '+current[2]}),el('div',{},...links())));
   view.replaceChildren(el('h1',{textContent:label}),button('🔒 Verrouiller',()=>{store.lock();render()}));
-  if(id==='plus')view.append(el('div',{className:'links'},...SPACES.filter(s=>!PHONE.includes(s[0])).map(([i,icon,name])=>link(i,icon+' ',name))));
-  else if(id==='accueil')view.append(dashboard(store));
+  if(id==='plus')view.append(el('div',{className:'links'},...SPACES.map(([i,icon,name])=>link(i,icon+' ',name))));
+  else if(id==='accueil')view.append(home(store,db),dashboard(store));
   else if(id==='finances')view.append(finances(store));
   else if(id==='courses')view.append(courses(store));
   else if(id==='projets')view.append(projects(store));

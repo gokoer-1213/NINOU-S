@@ -5,6 +5,7 @@ import {balanceOf} from '../domain/accounts.js';
 import {parseAmount,validDate,motifFor,isDuplicate} from '../domain/validation.js';
 
 import {charges} from './charges.js';
+import {schedule} from './echeancier.js';
 import {epargne} from './epargne.js';
 import {importView} from './import.js';
 import {balanceView} from './balance.js';
@@ -15,17 +16,19 @@ const text=c=>(c/100).toFixed(2).replace('.',',');
 
 export function finances(store){
   const box=el('div');
+  const agendaState={month:iso(new Date()).slice(0,7),day:null};
   let tab='ops',draft=null,month=iso(new Date()).slice(0,7),filter='',undo=null;
   const names=()=>{const r=store.get('reglages')||{};return {C:'Commun',P1:r.prenom1||'Partenaire 1',P2:r.prenom2||'Partenaire 2'}};
   const cats=()=>store.get('categories')||DEFAULTS;
   const draw=()=>{
     const accounts=store.all('compte'),ops=store.all('op'),n=names(),name=id=>accounts.find(a=>a.id===id)?.nom||'?';
     const go=t=>{tab=t;draft=null;draw()};
-    box.replaceChildren(el('div',{},...[['ops','Opérations'],['comptes','Comptes'],['charges','Récurrences'],['balance','Balance'],['epargne','Épargne et budgets'],['import','Import'],['cats','Catégories']].map(([id,l])=>{const b=button(l,()=>go(id));b.ariaPressed=String(tab===id);return b})));
+    box.replaceChildren(el('div',{},...[['ops','Opérations'],['comptes','Comptes'],['calendrier','Calendrier'],['charges','Récurrences'],['balance','Balance'],['epargne','Épargne et budgets'],['import','Import'],['cats','Catégories']].map(([id,l])=>{const b=button(l,()=>go(id));b.ariaPressed=String(tab===id);return b})));
     if(tab==='comptes')return comptes(accounts,ops,n);
     if(tab==='cats')return categories();
     if(tab==='epargne')return box.append(...epargne(store,cats(),draw));
     if(tab==='import')return box.append(importView(store,cats()));
+    if(tab==='calendrier')return box.append(...schedule(store,agendaState,draw));
     if(tab==='charges')return box.append(...charges(store,cats(),n,draw,draft,d=>{draft=d;draw()}));
     if(tab==='balance')return box.append(...balanceView(store,n,month,m=>{month=m;draw()},draw));
     if(!accounts.some(a=>!a.archive))return box.append(card('Commencez par vos comptes',button('Créer un compte',()=>go('comptes'))));

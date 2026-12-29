@@ -152,3 +152,9 @@ Testé dans Chromium : 44 tests verts et parcours par module. Aucun audit de sé
 - Prévisions de dépenses et bilans trimestriels ou annuels dans l'assistant
 - Réglage du délai de verrouillage ; renouvellement de la clé de données
 - Import Excel direct ; mise à jour de COUVERTURE.md et ARCHITECTURE.md
+
+## Version 1.1 (à valider)
+Face ID proposé dès l'ouverture, menu déroulant sur téléphone, photo et calendrier sur l'accueil, calendrier des prélèvements dans Finances. Cache : ourlife-1.1.
+
+## En attente d'accord : synchronisation et sauvegarde automatiques
+Proposition : dépôt GitHub privé recevant uniquement des fichiers chiffrés. Contraire à l'exigence initiale (pas de synchronisation cloud avant audit) : à confirmer.

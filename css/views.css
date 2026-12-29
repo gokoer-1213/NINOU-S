@@ -14,3 +14,12 @@ button[aria-pressed=false]{background:var(--card);color:var(--ink)}
 textarea{display:block;width:100%;font:1rem var(--font);border-radius:.6rem;background:var(--card);color:var(--ink)}a.button{display:inline-flex;align-items:center;text-decoration:none}
 .calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-bottom:1rem}.calendar span{padding:.4rem 0;border-radius:.5rem}.calendar .busy{background:var(--accent);color:var(--bg);font-weight:700}
 .pet{max-width:100%;border-radius:1rem}
+.calendar button{min-height:40px;min-width:0;margin:0;padding:0;background:transparent;color:var(--ink);font-weight:400}.calendar button.busy{background:var(--accent);color:var(--bg);font-weight:700}.calendar button.picked{outline:3px solid var(--ink)}
+.couple{text-align:center;margin-bottom:1rem}.couple img{width:100%;max-height:16rem;object-fit:cover;border-radius:1.6rem 1.6rem 1.6rem .3rem}.hidden-input{position:absolute;opacity:0;width:1px;height:1px}
+.menu{display:none}
+@media(max-width:799px){
+nav{inset:0 0 auto 0;display:block;z-index:3;padding:env(safe-area-inset-top) .8rem 0}
+nav>a{display:none}.menu{display:block}.menu summary{min-height:52px;display:flex;align-items:center;font-weight:700;cursor:pointer;list-style:none}
+.menu a{display:flex;flex-direction:row;justify-content:flex-start;gap:.8rem;min-height:48px;font-size:1rem}.menu div{max-height:70vh;overflow:auto}
+main{padding-top:calc(4.5rem + env(safe-area-inset-top));padding-bottom:2rem}}
+.wide-button{width:100%;min-height:64px;font-size:1.15rem}

@@ -6,7 +6,7 @@ import {indicators} from '../domain/accounts.js';
 const PET=[['nom','Nom','text'],['naissance','Date de naissance','date'],['alimentation','Alimentation','area'],['accessoires','Accessoires','area'],['budget','Budget mensuel (€)','money']];
 export const nextDate=(date,months)=>{const m=addMonths(date.slice(0,7),months),[y,mm]=m.split('-').map(Number);return `${m}-${String(Math.min(+date.slice(8),new Date(y,mm,0).getDate())).padStart(2,'0')}`};
 // Photo réduite à 480 px : le réencodage retire les métadonnées (dont le lieu)
-async function shrink(file){
+export async function shrink(file){
   const img=await createImageBitmap(file),k=Math.min(1,480/Math.max(img.width,img.height)),c=el('canvas',{width:img.width*k,height:img.height*k});
   c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8);
 }
