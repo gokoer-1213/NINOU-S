@@ -6,6 +6,8 @@ import {close,ratios,closingError} from '../js/domain/closure.js';
 import {parseStatement,looksLike} from '../js/domain/statement.js';
 import {planMerge,resolve} from '../js/domain/merge.js';
 import {toCsv} from '../js/domain/export.js';
+import {parseIngredient,combine,quantity} from '../js/domain/recipes.js';
+import {monthsToReach} from '../js/domain/savings.js';
 import {period} from '../js/domain/dates.js';
 import {demoData} from '../js/demo/demo-data.js';
 const A=[['c','C','courant'],['a','P1','courant'],['b','P2','courant'],['e','C','epargne']].map(([id,titulaire,nature])=>({id,titulaire,nature,initial:0}));
@@ -43,5 +45,8 @@ export async function run(test){
   await test('fusion : même contenu, pas de conflit',()=>planMerge([v('a',[],5)],[v('b',[],5)]).converge[0].rev==='b');
   await test('fusion : un conflit tranché ne revient pas',()=>{const c={local:v('2',['1'],2),remote:v('3',['1'],3)},r=resolve(c,true,'4');return planMerge([c.remote],[r]).update.length===1&&planMerge([r],[c.remote]).conflicts.length===0});
   await test('export CSV : formules neutralisées',()=>toCsv([{date:'2026-01-01',type:'depense',montant:100,libelle:'=1+1'}],[]).includes('"\'=1+1"'));
+  await test('ingrédients lus',()=>{const a=parseIngredient('1,5 kg pommes'),b=parseIngredient('2 gousses d’ail'),c=parseIngredient('lait');return a.qte===1.5&&a.unite==='kg'&&b.unite===''&&b.qte===2&&c.nom==='lait'});
+  await test('quantités adaptées et additionnées',()=>{const r=u=>({portions:2,ingredients:[{nom:'Farine',qte:u==='kg'?1:200,unite:u}]}),[x]=combine([{recette:r('g'),personnes:4},{recette:r('kg'),personnes:2}]);return x.qte===1400&&x.unite==='g'&&quantity(x)==='1,4 kg'});
+  await test('projection d’objectif',()=>monthsToReach(1000,2000,300)===4&&monthsToReach(0,5,0)===null&&monthsToReach(5,5,0)===0);
   await test('périodes',()=>period('2026-05','trimestre').join()==='2026-04,2026-05,2026-06'&&period('2026-05','annee').length===12);
 }

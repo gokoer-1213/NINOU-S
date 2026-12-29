@@ -15,7 +15,7 @@ export function dashboard(store){
     box.replaceChildren();
     const names=store.get('reglages')||{},n1=names.prenom1||'Partenaire 1',n2=names.prenom2||'Partenaire 2';
     const accounts0=store.all('compte');
-    const data=accounts0.length?{accounts:accounts0,ops:store.all('op'),budgets:{},goals:[],closures:store.all('cloture'),upcoming:pending(store.all('recurrence'),iso(new Date(Date.now()+30*864e5)),id=>store.get(id)).slice(0,8).map(d=>[d.date,`${d.rec.libelle} : ${euro(d.rec.montant)}`])}:demo;
+    const data=accounts0.length?{accounts:accounts0,ops:store.all('op'),budgets:store.get('budgets')?.montants||{},goals:[],closures:store.all('cloture'),upcoming:pending(store.all('recurrence'),iso(new Date(Date.now()+30*864e5)),id=>store.get(id)).slice(0,8).map(d=>[d.date,`${d.rec.libelle} : ${euro(d.rec.montant)}`])}:demo;
     if(!data){
       box.append(card('Aucune donnée pour l’instant',el('p',{textContent:'Créez vos comptes dans Finances, ou explorez d’abord avec des chiffres inventés.'}),
         button('Voir la démonstration',()=>{demo=demoData();draw()})));
@@ -46,7 +46,7 @@ export function dashboard(store){
       card('Répartition des dépenses',...cats.map(([c,v])=>bar(c,v,k.depenses,euro(v)))),
       card('Solde total des comptes',chart('line',labels,[['Solde',shown.map(m=>total(m,()=>true))]])),
       card('Épargne',chart('line',labels,[['Épargne',shown.map(m=>total(m,a=>a.nature==='epargne'))]])),
-      ...(food?[card('Budget prévu et réel',...Object.entries(budgets).map(([c,b])=>bar(c,k.categories[c]||0,b*months.length,`${euro(k.categories[c]||0)} sur ${euro(b*months.length)}`))),
+      ...(Object.keys(budgets).length?[card('Budget prévu et réel',...Object.entries(budgets).map(([c,b])=>bar(c,k.categories[c]||0,b*months.length,`${euro(k.categories[c]||0)} sur ${euro(b*months.length)}`))),
       card('Objectifs',...goals.map(([g,has,aim])=>bar(g,has,aim,`${euro(has*100)} sur ${euro(aim*100)}`)))]:[]),
       card('Dernières dépenses',list(ops.filter(o=>o.type==='depense'&&months.includes(o.date.slice(0,7))).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).map(o=>`${day(o.date)} · ${o.libelle} · ${euro(o.montant)}`))),
       ...(upcoming.length?[card('Échéances, événements et sorties à venir',list(upcoming.map(([d,t])=>`${day(d)} · ${t}`)))]:[]));

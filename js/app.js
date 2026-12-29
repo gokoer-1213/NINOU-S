@@ -5,6 +5,7 @@ import {createStore} from './core/store.js';
 import {watchSession} from './core/session.js';
 import {lockScreen} from './views/lock.js';
 import {dashboard,resetDashboard} from './views/dashboard.js';
+import {courses} from './views/courses.js';
 import {finances} from './views/finances.js';
 import {parametres} from './views/parametres.js';
 import {startPwa} from './pwa.js';
@@ -28,6 +29,7 @@ async function render(){
   if(id==='plus')view.append(el('div',{className:'links'},...SPACES.filter(s=>!PHONE.includes(s[0])).map(([i,icon,name])=>link(i,icon+' ',name))));
   else if(id==='accueil')view.append(dashboard(store));
   else if(id==='finances')view.append(finances(store));
+  else if(id==='courses')view.append(courses(store));
   else view.append(card('Bientôt ici',el('p',{textContent:text})));
   if(id==='parametres')view.append(...parametres(store,db,render));
   if(id==='accueil'){const t=await db.meta('lastBackup');if(!t||Date.now()-t>6048e5)view.append(card('Sauvegarde à faire',el('p',{textContent:'Aucune sauvegarde depuis 7 jours. Allez dans les Paramètres.'})))}

@@ -10,3 +10,5 @@ button[aria-pressed=false]{background:var(--card);color:var(--ink)}
 .chart{width:100%;height:auto}.chart text{fill:var(--soft);font-size:10px}.axis{stroke:var(--soft)}.line{fill:none;stroke:var(--accent);stroke-width:2.5}
 .s0{fill:var(--accent)}.s1{fill:#e8893a}.legend span{margin-right:1rem}.legend span::before{content:"■ ";color:var(--accent)}.legend .k1::before{color:#e8893a}
 .scroll{overflow-x:auto}td,th{padding:.2rem .6rem;text-align:right}
+.item{display:flex;align-items:center;gap:.3rem}.item span{flex:1;overflow-wrap:anywhere}.item button{min-width:44px;padding:0}.done span{text-decoration:line-through;color:var(--soft)}
+textarea{display:block;width:100%;font:1rem var(--font);border-radius:.6rem;background:var(--card);color:var(--ink)}a.button{display:inline-flex;align-items:center;text-decoration:none}

@@ -122,3 +122,13 @@ Testé dans Chromium : 36 tests verts, fusion dans les deux sens entre deux prof
 Écarts avec ARCHITECTURE.md §6 : tous les conflits doivent être tranchés avant d'écrire ; journal et instantané propres à chaque appareil ; annulation sur la dernière fusion seulement.
 Export : opérations en CSV. Cache : ourlife-4c2.
 Reste de la 4c : épargne et projections, budgets par catégorie.
+
+## Phase 4 terminée côté code (à valider) : épargne, projections, budgets par catégorie
+## Phase 5 (code livré, à valider)
+Fait : liste de courses (ajout, modification, suppression, cochage, historique, copie, export), lien Drive, recettes avec recherche, planning hebdomadaire, génération de liste adaptée aux personnes, budget alimentaire.
+Testé dans Chromium : 39 tests verts et un parcours complet. iPhone : à tester.
+Limites : une course terminée n'ajoute pas de dépense (saisie ou import bancaire, pour éviter le double) ; le total estimé dépend des prix saisis ; intégration Drive officielle non faite.
+Cache : ourlife-5.
+
+## Prochaine étape
+Phase 6 : projets et objectifs.
