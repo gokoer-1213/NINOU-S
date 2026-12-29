@@ -5,6 +5,7 @@ import {iso,day,addMonths,monthName} from '../domain/dates.js';
 import {indicators} from '../domain/accounts.js';
 import {parseAmount} from '../domain/validation.js';
 import {parseIngredient,combine,quantity,normalize} from '../domain/recipes.js';
+import {ideas} from './idees.js';
 const RAYONS=['Fruits et légumes','Frais','Épicerie','Boissons','Surgelés','Hygiène et maison','Animaux','Divers'];
 const SLOTS=[['matin','Petit-déjeuner'],['midi','Déjeuner'],['soir','Dîner']];
 export function courses(store){
@@ -18,8 +19,8 @@ export function courses(store){
     }
   };
   const draw=()=>{
-    box.replaceChildren(el('div',{},...[['liste','Liste'],['repas','Repas'],['recettes','Recettes'],['budget','Budget']].map(([id,l])=>{const b=button(l,()=>{tab=id;edit=null;draw()});b.ariaPressed=String(tab===id);return b})));
-    box.append(...({liste,repas,recettes,budget})[tab]());
+    box.replaceChildren(el('div',{},...[['liste','Liste'],['idees','Idées'],['repas','Repas'],['recettes','Recettes'],['budget','Budget']].map(([id,l])=>{const b=button(l,()=>{tab=id;edit=null;draw()});b.ariaPressed=String(tab===id);return b})));
+    box.append(...({idees:()=>ideas(store,addItems),liste,repas,recettes,budget})[tab]());
   };
   function liste(){
     const items=store.all('article').filter(a=>!a.achete).sort((a,b)=>a.coche-b.coche||RAYONS.indexOf(a.rayon)-RAYONS.indexOf(b.rayon)||a.nom.localeCompare(b.nom));
@@ -41,11 +42,16 @@ export function courses(store){
       el('span',{textContent:`${a.nom} ${quantity(a)}${a.prix?' · '+euro(a.prix):''}`}),
       button('✎',()=>{edit=a;draw()}),button('✕',async()=>{await store.save(a.id,{...a,supprime:true});draw()})));
     const history=store.all('article').filter(a=>a.achete),dates=[...new Set(history.map(a=>a.achete))].sort().reverse().slice(0,8);
+    const order=store.get('commande')||{},state=select('Statut',['En préparation','Commandée','Retirée'].map(s=>[s,s]),order.statut),slot=field('Retrait prévu','datetime-local'),sOut=status();
+    slot.input.value=order.retrait||'';
+    const tracking=card('Suivi de la commande Drive',p(order.statut?`${order.statut}${order.retrait?' · retrait le '+new Date(order.retrait).toLocaleString('fr-FR'):''}`:'Aucun suivi.'),state.node,slot.node,
+      action('Mettre à jour le suivi',sOut,async()=>{await store.save('commande',{kind:'commande',statut:state.input.value,retrait:slot.input.value});draw()}),p('Cochez chaque produit ajouté au panier Leclerc.'),sOut);
     return [card(d.id?'Modifier':'Ajouter un produit',name.node,qty.node,price.node,aisle.node,save,out),
       card(`À acheter · estimé ${euro(sum(items,a=>a.prix))}`,...(rows.length?rows:[p('La liste est vide.')]),
         action('Terminer les courses',cOut,async()=>{for(const a of items.filter(x=>x.coche))await store.save(a.id,{...a,achete:iso(new Date())});draw()}),
         action('Copier la liste',cOut,async()=>{await navigator.clipboard.writeText(asText());return 'Liste copiée.'}),
         button('Exporter',()=>{const u=URL.createObjectURL(new Blob([asText()],{type:'text/plain'}));el('a',{href:u,download:'courses.txt'}).click();setTimeout(()=>URL.revokeObjectURL(u),60000)}),cOut),
+      tracking,
       card('Drive',...(url?[el('a',{className:'button',href:url,target:'_blank',rel:'noopener noreferrer',textContent:'Ouvrir le Drive'})]:[]),drive.node,
         action('Enregistrer l’adresse',dOut,async()=>{const u=drive.input.value.trim();if(u&&!/^https:\/\/[^\s@]+$/.test(u))throw Error('Adresse https sans identifiant attendue.');await store.save('drive',{kind:'drive',url:u});draw()}),dOut),
       card('Historique',...(dates.length?dates.map(t=>p(`${day(t)} : ${history.filter(a=>a.achete===t).map(a=>a.nom).join(', ')}`)):[p('Aucune course terminée.')]))];

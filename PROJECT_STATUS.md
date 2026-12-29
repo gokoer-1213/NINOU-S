@@ -132,3 +132,11 @@ Cache : ourlife-5.
 
 ## Prochaine étape
 Phase 6 : projets et objectifs.
+
+## Phase 6 (code livré, à valider) : projets, affectations d'épargne, progression sur le tableau de bord
+## Courses : idées de dîners (14 recettes locales, pas d'IA générative) et suivi manuel de la commande Leclerc
+Pas de remplissage automatique du panier : pas d'API publique. Cache : ourlife-6.
+Testé dans Chromium uniquement.
+
+## Prochaine étape
+Phase 7 : voyages et sorties.

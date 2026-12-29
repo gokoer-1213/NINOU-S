@@ -15,7 +15,7 @@ export function dashboard(store){
     box.replaceChildren();
     const names=store.get('reglages')||{},n1=names.prenom1||'Partenaire 1',n2=names.prenom2||'Partenaire 2';
     const accounts0=store.all('compte');
-    const data=accounts0.length?{accounts:accounts0,ops:store.all('op'),budgets:store.get('budgets')?.montants||{},goals:[],closures:store.all('cloture'),upcoming:pending(store.all('recurrence'),iso(new Date(Date.now()+30*864e5)),id=>store.get(id)).slice(0,8).map(d=>[d.date,`${d.rec.libelle} : ${euro(d.rec.montant)}`])}:demo;
+    const data=accounts0.length?{accounts:accounts0,ops:store.all('op'),budgets:store.get('budgets')?.montants||{},goals:store.all('projet').map(p=>[p.nom,p.affecte/100,p.objectif/100]),closures:store.all('cloture'),upcoming:pending(store.all('recurrence'),iso(new Date(Date.now()+30*864e5)),id=>store.get(id)).slice(0,8).map(d=>[d.date,`${d.rec.libelle} : ${euro(d.rec.montant)}`])}:demo;
     if(!data){
       box.append(card('Aucune donnée pour l’instant',el('p',{textContent:'Créez vos comptes dans Finances, ou explorez d’abord avec des chiffres inventés.'}),
         button('Voir la démonstration',()=>{demo=demoData();draw()})));
