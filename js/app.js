@@ -11,15 +11,24 @@ import {outings} from './views/sorties.js';
 import {pets} from './views/animaux.js';
 import {assistant} from './views/assistant.js';
 import {home} from './views/accueil.js';
+import {createSync} from './core/sync.js';
+import {syncCard} from './views/sync-ui.js';
 import {finances} from './views/finances.js';
 import {parametres} from './views/parametres.js';
 import {startPwa} from './pwa.js';
 const view=document.querySelector('#view'),nav=document.querySelector('#nav');
 const link=(id,icon,label,className='')=>el('a',{href:'#/'+id,className},el('span',{textContent:icon,ariaHidden:'true'}),label);
-let store,db;
+let store,db,sync;
+// On n'écrase jamais un formulaire ouvert : un bandeau propose d'afficher les nouveautés
+function notify(received,conflicts){
+  document.querySelector('#news')?.remove();
+  document.body.append(el('div',{id:'news',className:'banner bottom'},conflicts?`${conflicts} conflit(s) à trancher `:'Nouveautés reçues ',
+    button(conflicts?'Voir':'Afficher',()=>{document.querySelector('#news').remove();if(conflicts&&location.hash!=='#/parametres')location.hash='#/parametres';else render()})));
+}
 async function render(){
   if(!store.isOpen()){resetDashboard();nav.hidden=true;document.title='Our Life';return lockScreen(view,store,render,db)}
   nav.hidden=false;
+  sync.cycle();
   const id=resolve(location.hash);
   const [,,label,text]=SPACES.find(s=>s[0]===id)||[0,0,'Plus','Les autres espaces.'];
   document.body.dataset.space=id;
@@ -37,13 +46,13 @@ async function render(){
   else if(id==='animaux')view.append(pets(store));
   else if(id==='assistant')view.append(assistant(store));
   else if(id!=='parametres')view.append(card('Bientôt ici',el('p',{textContent:text})));
-  if(id==='parametres')view.append(...parametres(store,db,render));
+  if(id==='parametres')view.append(syncCard(sync,render),...parametres(store,db,render));
   if(id==='accueil'){const t=await db.meta('lastBackup');if(!t||Date.now()-t>6048e5)view.append(card('Sauvegarde à faire',el('p',{textContent:'Aucune sauvegarde depuis 7 jours. Allez dans les Paramètres.'})))}
   view.focus({preventScroll:true});scrollTo(0,0);
 }
 if(window.top!==window.self)view.textContent='Ouvrez Our Life directement, pas à l’intérieur d’une autre page.';
 else{
   startPwa().catch(()=>{});
-  try{db=await openDb();store=createStore(db);watchSession(store,render);addEventListener('hashchange',render);await render()}
+  try{db=await openDb();store=createStore(db);watchSession(store,render);sync=createSync(store,db,notify);sync.start();addEventListener('hashchange',render);await render()}
   catch{view.textContent='Impossible d’ouvrir la base sur cet appareil (navigation privée ?).'}
 }

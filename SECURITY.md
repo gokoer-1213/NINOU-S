@@ -126,3 +126,13 @@ Les tests utilisent une base séparée et ne touchent jamais vos données.
 - La phrase et la clé de secours restent valables et nécessaires (restauration, nouvel appareil).
 - **Risque accru :** une personne qui connaît le code de l'appareil peut ouvrir l'application.
 - Changer la phrase ne désactive pas Face ID : désactivez-le dans les Paramètres après une fuite ou le prêt d'un appareil.
+
+## 13. Synchronisation par GitHub (facultative, activée par appareil)
+- Dépôt **privé** distinct de l'application. Chaque appareil écrit un seul fichier chiffré (format des sauvegardes).
+- La clé d'accès GitHub est chiffrée sur l'appareil et n'est pas incluse dans les sauvegardes.
+- GitHub voit les dates, tailles et adresses IP, pas le contenu.
+- Une personne ayant le fichier peut tenter de deviner la phrase : elle doit être forte.
+- Une personne ayant la clé d'accès peut supprimer ou remettre d'anciens fichiers, pas en fabriquer de lisibles.
+- Perte d'un appareil : révoquez sa clé sur GitHub.
+- L'historique du dépôt conserve d'anciennes versions, lisibles avec l'ancienne phrase.
+- Non audité.

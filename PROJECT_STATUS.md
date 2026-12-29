@@ -158,3 +158,7 @@ Face ID proposé dès l'ouverture, menu déroulant sur téléphone, photo et cal
 
 ## En attente d'accord : synchronisation et sauvegarde automatiques
 Proposition : dépôt GitHub privé recevant uniquement des fichiers chiffrés. Contraire à l'exigence initiale (pas de synchronisation cloud avant audit) : à confirmer.
+
+## Version 1.2 : synchronisation chiffrée par dépôt GitHub privé (désactivée par défaut)
+Testée dans Chromium avec un GitHub simulé : réception, absence de texte en clair, conflit tranché. Jamais essayée avec le vrai GitHub ni sur iPhone.
+Limites : application ouverte requise ; décalage d'environ 20 s à 1 min ; le dépôt grossit à chaque envoi.

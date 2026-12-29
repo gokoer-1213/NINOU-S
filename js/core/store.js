@@ -27,7 +27,27 @@ export function createStore(db){
     for(const r of records)map.set(r.id,await C.openJson(k,r,recAad(h,r.id)));
     return map;
   };
+  // Les écritures passent une par une : une réception ne peut pas écraser une saisie en cours
+  let queue=Promise.resolve();
+  const serial=fn=>{const run=queue.then(fn);queue=run.catch(()=>{});return run};
+  const writeAll=async list=>{
+    const boxes=await Promise.all(list.map(async r=>({id:r.id,...await C.sealJson(key,r,recAad(header,r.id))})));
+    await db.putMany(boxes);list.forEach(r=>data.set(r.id,r));
+  };
   const api={
+    async sealLocal(name,value){await db.setMeta(name,await C.sealJson(key,value,'local|'+name))},
+    async openLocal(name){const box=await db.meta(name);if(!box||!key)return null;try{return await C.openJson(key,box,'local|'+name)}catch{return null}},
+    async readPeer(text){
+      const file=JSON.parse(text);checkHeader(file.header);
+      if(file.header.vault!==header.vault)throw Error('Un fichier du dépôt vient d’un autre coffre.');
+      return [...(await load(file.header,(await C.openJson(key,file.body,JSON.stringify(file.header))).records,key)).values()];
+    },
+    mergePlan:plan=>serial(async()=>{
+      if(!key)throw Error('Coffre verrouillé.');
+      const p=plan([...data.values()]),list=[...p.add,...p.update,...p.converge];
+      if(list.length)await writeAll(list);
+      return {applied:list.length,conflicts:p.conflicts};
+    }),
     exists:async()=>!!await db.meta('header'),
     isOpen:()=>!!key,
     get:id=>data.get(id),
@@ -55,11 +75,10 @@ export function createStore(db){
     },
     records:()=>[...data.values()],
     // Tout est chiffré avant d'ouvrir une seule transaction : tout ou rien
-    async applyMerge(list){
+    applyMerge:list=>serial(async()=>{
       if(!key)throw Error('Coffre verrouillé.');
-      const boxes=await Promise.all(list.map(async r=>({id:r.id,...await C.sealJson(key,r,recAad(header,r.id))})));
-      await db.putMany(boxes);list.forEach(r=>data.set(r.id,r));
-    },
+      await writeAll(list);
+    }),
     vaultId:async()=>(await db.meta('header'))?.vault,
     async rawKeyFrom(secret){return (await rawKey(await db.meta('header'),secret)).raw},
     async unlockRaw(raw){
@@ -67,12 +86,12 @@ export function createStore(db){
       const k=await C.dataKey(raw);raw.fill(0);
       data=await load(h,await db.records(),k);key=k;header=h;
     },
-    async save(id,value){
+    save:(id,value)=>serial(async()=>{
       if(!key)throw Error('Coffre verrouillé.');
       const record={...value,id,modifieLe:new Date().toISOString(),rev:crypto.randomUUID(),ancetres:[...(data.get(id)?.ancetres||[]),data.get(id)?.rev].filter(Boolean).slice(-50)};
       await db.put({id,...await C.sealJson(key,record,recAad(header,id))});
       data.set(id,record);
-    },
+    }),
     async changePhrase(secret,phrase){
       checkPhrase(phrase);
       const h=await db.meta('header'),{raw}=await rawKey(h,secret),next=await wrapPhrase(h,raw,phrase);
