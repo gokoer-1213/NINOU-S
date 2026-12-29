@@ -12,7 +12,8 @@ export function importView(store,cats){
     if(!input.files[0])throw Error('Choisissez un fichier.');
     const id=target.input.value,account=accounts.find(a=>a.id===id),ops=store.all('op');
     const lines=parseStatement(decode(await input.files[0].arrayBuffer()));
-    const fresh=lines.filter(l=>!store.get(`imp:${id}:${l.key}`));
+    for(const l of lines)l.id=await store.importId(id,l.key);
+    const fresh=lines.filter(l=>!store.get(l.id));
     const taken=[],others=accounts.filter(a=>a.id!==id);
     const items=fresh.map(line=>{
       const twin=looksLike(line,id,ops.filter(o=>!taken.includes(o.id)));
@@ -25,12 +26,16 @@ export function importView(store,cats){
       const cat=select('Catégorie',[...new Set([...(line.montant<0?cats.depense:[...cats.revenu,...cats.depense]),known?.categorie].filter(Boolean))].map(c=>[c,c]),known?.categorie||(line.montant<0?'Autres':cats.revenu[0]));
       preview.append(card(`${day(line.date)} · ${euro(line.montant)}`,el('p',{textContent:line.libelle}),
         ...(twin?[el('p',{textContent:'⚠️ Doublon possible : une saisie de même montant existe. Laissée de côté par défaut.'})]:[]),kind.node,cat.node));
-      return {line,kind,cat};
+      // Sur le compte commun, il faut dire à qui est le revenu
+      const names=store.get('reglages')||{},who=account.titulaire==='C'&&line.montant>0?select('Si revenu : de qui ?',[['','À préciser…'],['P1',names.prenom1||'Partenaire 1'],['P2',names.prenom2||'Partenaire 2'],['C','Le foyer']],''):null;
+      if(who)preview.lastChild.append(who.node);
+      return {line,kind,cat,who};
     });
     preview.append(action('Importer',out,async()=>{
       if(items.some(i=>!i.kind.input.value))throw Error('Précisez la nature de chaque entrée d’argent.');
+      if(items.some(i=>i.kind.input.value==='revenu'&&i.who&&!i.who.input.value))throw Error('Indiquez de qui vient chaque revenu reçu sur le compte commun.');
       let n=0;
-      for(const {line,kind,cat} of items){
+      for(const {line,kind,cat,who} of items){
         const v=kind.input.value;if(v==='ignorer')continue;
         const op={kind:'op',date:line.date,montant:Math.abs(line.montant),libelle:line.libelle.slice(0,100),compte:id,origine:'import'};
         if(v.startsWith('t:')){
@@ -38,10 +43,10 @@ export function importView(store,cats){
           Object.assign(op,{type:'transfert',compte:from.id,vers:to.id,motif:motifFor(from,to)});
         }else{
           Object.assign(op,{type:v,categorie:cat.input.value});
-          if(v==='revenu')op.de=account.titulaire;
+          if(v==='revenu')op.de=who?who.input.value:account.titulaire;
           else op.benef=account.titulaire==='C'?'F':account.titulaire;
         }
-        await store.save(`imp:${id}:${line.key}`,op);n++;
+        await store.save(line.id,op);n++;
       }
       preview.replaceChildren();input.value='';
       return `${n} opération(s) importée(s).`;

@@ -47,7 +47,8 @@ export function dashboard(store){
       card('Solde total des comptes',chart('line',labels,[['Solde',shown.map(m=>total(m,()=>true))]])),
       card('Épargne',chart('line',labels,[['Épargne',shown.map(m=>total(m,a=>a.nature==='epargne'))]])),
       ...(Object.keys(budgets).length?[card('Budget prévu et réel',...Object.entries(budgets).map(([c,b])=>bar(c,k.categories[c]||0,b*months.length,`${euro(k.categories[c]||0)} sur ${euro(b*months.length)}`))),
-      card('Objectifs',...goals.map(([g,has,aim])=>bar(g,has,aim,`${euro(has*100)} sur ${euro(aim*100)}`)))]:[]),
+      ]:[]),
+      ...(goals.length?[card('Objectifs',...goals.map(([g,has,aim])=>bar(g,has,aim,`${euro(has*100)} sur ${euro(aim*100)}`)))]:[]),
       card('Dernières dépenses',list(ops.filter(o=>o.type==='depense'&&months.includes(o.date.slice(0,7))).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).map(o=>`${day(o.date)} · ${o.libelle} · ${euro(o.montant)}`))),
       ...(upcoming.length?[card('Échéances, événements et sorties à venir',list(upcoming.map(([d,t])=>`${day(d)} · ${t}`)))]:[]));
   };

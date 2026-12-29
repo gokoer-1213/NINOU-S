@@ -27,6 +27,12 @@ export async function run(test){
   await test('restauration identique',async()=>{
     const b=await s.readBackup(file,code);await db.replaceAll(null,[]);await s.restore(b);await s.unlock(phrase);return s.get('a').nom==='SECRET-TEST'&&s.get('b').nom==='autre'});
   await test('changement de phrase',async()=>{await s.changePhrase(phrase,next);s.lock();return await fails(s.unlock(phrase))&&await s.unlock(next)==='pass'});
+  await test('anciens identifiants d’import rendus opaques',async()=>{
+    await s.save('imp:acc:2026-12-03|-4250|BOUTIQUE|1',{kind:'op'});s.lock();await s.unlock(next);
+    const ids=(await db.records()).map(r=>r.id);return !ids.join().includes('BOUTIQUE')&&ids.includes(await s.importId('acc','2026-12-03|-4250|BOUTIQUE|1'))});
+  await test('sauvegarde marquée version 2 et relue',async()=>{const f=await s.backup();return JSON.parse(f).header.v===2&&!!(await s.readBackup(f,next))});
+  await test('verrouillage signalé à la synchronisation',async()=>{let called=false;s.onLock(()=>{called=true});s.lock();await s.unlock(next);return called});
+  await db.replaceAll((await db.meta('header')),[]);s.lock();await s.unlock(next);await s.save('a',{nom:'x'});await s.save('b',{nom:'y'});
   await test('bloc déplacé refusé',async()=>{
     const [a,b]=await db.records();await db.put({...a,iv:b.iv,data:b.data});s.lock();return fails(s.unlock(next))});
   await db.replaceAll(null,[]);db.close();

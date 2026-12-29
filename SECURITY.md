@@ -136,3 +136,7 @@ Les tests utilisent une base séparée et ne touchent jamais vos données.
 - Perte d'un appareil : révoquez sa clé sur GitHub.
 - L'historique du dépôt conserve d'anciennes versions, lisibles avec l'ancienne phrase.
 - Non audité.
+
+## 14. Correctif 1.3
+Jusqu'à la 1.2, un import **CSV** laissait date, montant et libellé lisibles dans la base de l'appareil. La 1.3 convertit ces identifiants au premier déverrouillage. Le navigateur peut conserver un temps des traces des anciennes données sur le disque.
+La restauration désactive la synchro sur l'appareil ; elle n'annule pas les changements détenus par les autres appareils.

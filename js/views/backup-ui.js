@@ -10,7 +10,7 @@ export function restoreCard(store,after){
       action('Remplacer les données',out,async()=>{await store.restore(b);after()}));
     return 'Fichier valide. Rien n’a encore été modifié.';
   });
-  return card('Restaurer une sauvegarde',input,secret.node,check,confirmBox,out);
+  return card('Restaurer une sauvegarde',el('p',{textContent:'La synchronisation sera désactivée sur cet appareil. En la réactivant, les changements plus récents des autres appareils reviendront.'}),input,secret.node,check,confirmBox,out);
 }
 export function backupCard(store,db){
   const out=status();

@@ -162,3 +162,10 @@ Proposition : dépôt GitHub privé recevant uniquement des fichiers chiffrés. 
 ## Version 1.2 : synchronisation chiffrée par dépôt GitHub privé (désactivée par défaut)
 Testée dans Chromium avec un GitHub simulé : réception, absence de texte en clair, conflit tranché. Jamais essayée avec le vrai GitHub ni sur iPhone.
 Limites : application ouverte requise ; décalage d'environ 20 s à 1 min ; le dépôt grossit à chaque envoi.
+
+## Version 1.3 (à valider sur iPhone)
+Défauts 1 à 5, 7 et 8 de l'audit corrigés (5 : de façon partielle, la synchro est désactivée à la restauration).
+Testé dans Chromium : 47 tests, mise à niveau d'une base 1.2, synchronisation simulée. Restent ouverts : défauts 6, 9, 10.
+
+## Décisions V2 (29/12/2026)
+Tout gratuit ; tout partagé entre les deux, protégé de l'extérieur. V2 non commencée.

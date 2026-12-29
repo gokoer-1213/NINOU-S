@@ -49,8 +49,8 @@ export function fusionCards(store,db){
     past.replaceChildren(el('ul',{},...log.slice(0,5).map(j=>el('li',{textContent:`${new Date(j.date).toLocaleString('fr-FR')} : ${j.ajouts} ajout(s), ${j.majs} mise(s) à jour, ${j.conflits} conflit(s)`}))),
       ...(snap?[action('Annuler la dernière fusion',out,async()=>{
         const changed=stamp(store.records())!==snap.apres;
-        if(!confirm(changed?'Attention : les saisies faites depuis la fusion seront PERDUES. Continuer ?':'Revenir à l’état d’avant la fusion ?'))return '';
-        await db.replaceAll(await db.meta('header'),snap.records);await db.setMeta('avantFusion',null);
+        if(!confirm(changed?'Attention : les saisies faites depuis la fusion seront PERDUES et la synchronisation désactivée. Continuer ?':'Revenir à l’état d’avant la fusion ? La synchronisation sera désactivée.'))return '';
+        await db.replaceAll(await db.meta('header'),snap.records);await db.setMeta('avantFusion',null);await db.setMeta('sync',null);
         store.lock();location.reload();
       })]:[]));
   };

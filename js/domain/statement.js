@@ -30,7 +30,8 @@ function csv(text){
   const find=(...w)=>names.findIndex(n=>w.includes(n));
   const d=find('dateop','dateoperation','date'),l=find('label','libelle','libellesuggere');
   let a=find('amount','montant');
-  if(a<0)a=find('solde'); // nouveau format : la première colonne « Solde » est le montant
+  // Format à deux colonnes « Solde » : la première est le montant. Une seule : c'est un solde, on refuse.
+  if(a<0&&names.filter(n=>n==='solde').length===2)a=find('solde');
   if(d<0||l<0||a<0)throw Error('Colonnes non reconnues. Essayez le format OFX.');
   return lines.map(r=>({date:isoDate(r[d]),montant:amount(r[a]),libelle:r[l].trim(),ref:''}));
 }

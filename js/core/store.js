@@ -5,7 +5,7 @@ export function checkPhrase(p){
   if(p.trim().split(/[\s-]+/).length<5||p.trim().length<20)throw Error('Choisissez au moins 5 mots (20 caractères au minimum).');
 }
 function checkHeader(h){
-  if(h?.format!=='ourlife'||h.v!==1||!h.vault||!(h.iterations>=C.ITER&&h.iterations<=5e6))throw Error('Format non reconnu ou plus récent : mettez l’application à jour.');
+  if(h?.format!=='ourlife'||![1,2].includes(h.v)||!h.vault||!(h.iterations>=C.ITER&&h.iterations<=5e6))throw Error('Format non reconnu ou plus récent : mettez l’application à jour.');
 }
 async function rawKey(h,secret){
   for(const kind of ['pass','rec']){
@@ -21,11 +21,37 @@ async function wrapPhrase(h,raw,phrase){
   return {...h,salt:C.b64(salt),iterations:C.ITER,pass:await C.seal(await C.passKey(phrase,salt),raw,keyAad(h))};
 }
 export function createStore(db){
-  let key=null,header=null,data=new Map();
+  let key=null,idKey=null,header=null,data=new Map(),epoch=0;
+  const lockListeners=[];
+  // Identifiant d'import opaque : ni date, ni montant, ni libellé lisibles dans la base
+  const deriveIdKey=async raw=>{
+    const base=await crypto.subtle.importKey('raw',raw,'HKDF',false,['deriveKey']);
+    return crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(),info:new TextEncoder().encode('ourlife-ids')},base,{name:'HMAC',hash:'SHA-256',length:256},false,['sign']);
+  };
+  const importId=async(account,line,k=idKey)=>`imp:${account}:h.`+Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',k,new TextEncoder().encode(line))).slice(0,16),b=>b.toString(16).padStart(2,'0')).join('');
+  const opaque=async(value,k)=>{
+    const m=/^imp:([^:]+):(?!h\.[0-9a-f]{32}$)([\s\S]+)$/.exec(value.id);
+    return m?{...value,id:await importId(m[1],m[2],k)}:value;
+  };
   const load=async(h,records,k)=>{
     const map=new Map();
-    for(const r of records)map.set(r.id,await C.openJson(k,r,recAad(h,r.id)));
+    for(const r of records){
+      const value=await C.openJson(k,r,recAad(h,r.id)),clean=idKey?await opaque(value,idKey):value;
+      map.set(clean.id,clean);
+    }
     return map;
+  };
+  // Ouverture : convertit aussi les anciens identifiants déjà enregistrés
+  const openVault=async(h,raw,k)=>{
+    idKey=await deriveIdKey(raw);raw.fill(0);
+    const records=await db.records(),map=new Map(),old=[],fresh=[];
+    for(const r of records){
+      const value=await C.openJson(k,r,recAad(h,r.id)),clean=await opaque(value,idKey);
+      if(clean.id!==r.id){old.push(r.id);fresh.push({id:clean.id,...await C.sealJson(k,clean,recAad(h,clean.id))})}
+      map.set(clean.id,clean);
+    }
+    if(old.length)await db.swap(old,fresh);
+    data=map;key=k;header=h;
   };
   // Les écritures passent une par une : une réception ne peut pas écraser une saisie en cours
   let queue=Promise.resolve();
@@ -52,7 +78,10 @@ export function createStore(db){
     isOpen:()=>!!key,
     get:id=>data.get(id),
     all:kind=>[...data.values()].filter(r=>r.kind===kind&&!r.supprime),
-    lock(){key=null;header=null;data=new Map()},
+    lock(){key=null;idKey=null;header=null;data=new Map();epoch++;lockListeners.forEach(fn=>fn())},
+    onLock:fn=>lockListeners.push(fn),
+    epoch:()=>epoch,
+    importId:(account,line)=>importId(account,line),
     async create(phrase,code){
       checkPhrase(phrase);
       if(await api.exists())throw Error('Un coffre existe déjà sur cet appareil.');
@@ -61,7 +90,7 @@ export function createStore(db){
       h=await wrapPhrase(h,raw,phrase);
       h.rec=await C.seal(await C.recoveryKey(code,rsalt),raw,keyAad(h));
       await db.replaceAll(h,[]);
-      key=await C.dataKey(raw);header=h;raw.fill(0);
+      key=await C.dataKey(raw);idKey=await deriveIdKey(raw);header=h;raw.fill(0);
     },
     async unlock(secret){
       const h=await db.meta('header');checkHeader(h);
@@ -70,7 +99,7 @@ export function createStore(db){
       let found;try{found=await rawKey(h,secret)}catch(e){await db.setMeta('echecs',{n:fail.n+1,t:Date.now()});throw e}
       await db.setMeta('echecs',null);
       const {raw,kind}=found,k=await C.dataKey(raw);
-      data=await load(h,await db.records(),k);key=k;header=h;raw.fill(0);
+      await openVault(h,raw,k);
       return kind;
     },
     records:()=>[...data.values()],
@@ -83,8 +112,7 @@ export function createStore(db){
     async rawKeyFrom(secret){return (await rawKey(await db.meta('header'),secret)).raw},
     async unlockRaw(raw){
       const h=await db.meta('header');checkHeader(h);
-      const k=await C.dataKey(raw);raw.fill(0);
-      data=await load(h,await db.records(),k);key=k;header=h;
+      await openVault(h,raw,await C.dataKey(raw));
     },
     save:(id,value)=>serial(async()=>{
       if(!key)throw Error('Coffre verrouillé.');
@@ -99,7 +127,7 @@ export function createStore(db){
     },
     async backup(){
       if(!key)throw Error('Coffre verrouillé.');
-      const h=await db.meta('header');
+      const h={...await db.meta('header'),v:2};
       const body=await C.sealJson(key,{date:new Date().toISOString(),records:await db.records()},JSON.stringify(h));
       return JSON.stringify({header:h,body});
     },
@@ -111,7 +139,7 @@ export function createStore(db){
       const items=[...(await load(h,body.records,k)).values()];
       return {header:h,records:body.records,items,date:body.date};
     },
-    async restore(b){await db.replaceAll(b.header,b.records);await db.setMeta('avantFusion',null);await db.setMeta('journal',[]);api.lock()}
+    async restore(b){await db.replaceAll(b.header,b.records);await db.setMeta('sync',null);await db.setMeta('avantFusion',null);await db.setMeta('journal',[]);api.lock()}
   };
   return api;
 }

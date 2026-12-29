@@ -5,6 +5,9 @@ export function createSync(store,db,onChange){
   const peers=new Map();
   let conflicts=[],busy=false,pushed='',mine,message='Désactivée.',timer;
   const config=()=>store.openLocal('sync');
+  const forget=()=>{peers.clear();conflicts=[];pushed='';mine=undefined};
+  // Au verrouillage, plus aucune donnée déchiffrée ne reste en mémoire
+  store.onLock(()=>{forget();message='Verrouillée.';globalThis.document?.querySelector('#news')?.remove()});
   async function api(c,path,options={},raw){
     const r=await fetch(`https://api.github.com/repos/${c.repo}${path}`,{...options,cache:'no-store',headers:{Authorization:'Bearer '+c.token,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'}});
     if(r.status===404&&!options.method)return null;
@@ -14,6 +17,7 @@ export function createSync(store,db,onChange){
   async function cycle(){
     if(busy||!store.isOpen())return;
     busy=true;
+    const started=store.epoch();
     try{
       const c=await config();
       if(!c){message='Désactivée.';return}
@@ -22,7 +26,9 @@ export function createSync(store,db,onChange){
         if(f.name===c.device+'.ourlife'){mine=f.sha;continue}
         if(peers.get(f.name)?.sha===f.sha)continue;
         const text=await api(c,'/contents/devices/'+encodeURIComponent(f.name),{},true);
-        peers.set(f.name,{sha:f.sha,items:await store.readPeer(text)});
+        const items=await store.readPeer(text);
+        if(store.epoch()!==started)return;
+        peers.set(f.name,{sha:f.sha,items});
       }
       conflicts=[];let received=0;
       for(const peer of peers.values()){
@@ -43,6 +49,7 @@ export function createSync(store,db,onChange){
   }
   return {
     cycle,config,
+    cached:()=>peers.size+conflicts.length,
     status:()=>message,
     conflicts:()=>conflicts,
     async enable(repo,token){
@@ -50,10 +57,12 @@ export function createSync(store,db,onChange){
       const info=await api({repo,token},'');
       if(!info)throw Error('Dépôt introuvable avec cette clé.');
       if(!info.private)throw Error('Ce dépôt est public : choisissez un dépôt privé.');
-      await store.sealLocal('sync',{repo,token,device:crypto.randomUUID()});
-      pushed='';peers.clear();await cycle();
+      let device=await db.meta('deviceId');
+      if(!device){device=crypto.randomUUID();await db.setMeta('deviceId',device)}
+      await store.sealLocal('sync',{repo,token,device});
+      forget();await cycle();
     },
-    async disable(){await db.setMeta('sync',null);peers.clear();conflicts=[];message='Désactivée.'},
+    async disable(){await db.setMeta('sync',null);forget();message='Désactivée.'},
     async settle(conflict,keepLocal){
       await store.applyMerge([resolve(conflict,keepLocal,crypto.randomUUID())]);
       conflicts=conflicts.filter(x=>x!==conflict);await cycle();
