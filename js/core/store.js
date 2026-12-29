@@ -49,6 +49,13 @@ export function createStore(db){
       data=await load(h,await db.records(),k);key=k;header=h;raw.fill(0);
       return kind;
     },
+    records:()=>[...data.values()],
+    // Tout est chiffré avant d'ouvrir une seule transaction : tout ou rien
+    async applyMerge(list){
+      if(!key)throw Error('Coffre verrouillé.');
+      const boxes=await Promise.all(list.map(async r=>({id:r.id,...await C.sealJson(key,r,recAad(header,r.id))})));
+      await db.putMany(boxes);list.forEach(r=>data.set(r.id,r));
+    },
     vaultId:async()=>(await db.meta('header'))?.vault,
     async rawKeyFrom(secret){return (await rawKey(await db.meta('header'),secret)).raw},
     async unlockRaw(raw){
@@ -78,8 +85,8 @@ export function createStore(db){
       const h=file.header;checkHeader(h);
       const {raw}=await rawKey(h,secret),k=await C.dataKey(raw);raw.fill(0);
       let body;try{body=await C.openJson(k,file.body,JSON.stringify(h))}catch{throw Error('Sauvegarde abîmée ou modifiée.')}
-      await load(h,body.records,k);
-      return {header:h,records:body.records,date:body.date};
+      const items=[...(await load(h,body.records,k)).values()];
+      return {header:h,records:body.records,items,date:body.date};
     },
     async restore(b){await db.replaceAll(b.header,b.records);api.lock()}
   };

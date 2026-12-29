@@ -11,6 +11,7 @@ export async function openDb(name='ourlife'){
     records:()=>read('records','getAll'),
     setMeta(key,value){const tx=db.transaction('meta','readwrite');tx.objectStore('meta').put(value,key);return done(tx)},
     put(record){const tx=db.transaction('records','readwrite');tx.objectStore('records').put(record);return done(tx)},
+    putMany(records){const tx=db.transaction('records','readwrite');records.forEach(x=>tx.objectStore('records').put(x));return done(tx)},
     replaceAll(header,records){
       const tx=db.transaction(['meta','records'],'readwrite'),m=tx.objectStore('meta'),r=tx.objectStore('records');
       m.put(header,'header');r.clear();records.forEach(x=>r.put(x));return done(tx);

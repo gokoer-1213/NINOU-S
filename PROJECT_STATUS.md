@@ -116,3 +116,9 @@ Phase 4c : épargne et projections, import CSV/OFX, export, fusion entre apparei
 ## Phase 4c, partie 1 : import CSV/OFX (code livré, à valider)
 Testé avec des fichiers fictifs seulement ; aucun vrai export BoursoBank essayé. Cache : ourlife-4c1.
 Reste de la 4c : export, fusion entre appareils, épargne et projections, budgets par catégorie.
+
+## Phase 4c, partie 2 : fusion et export CSV (code livré, à valider)
+Testé dans Chromium : 36 tests verts, fusion dans les deux sens entre deux profils, annulation. iPhone : à tester.
+Écarts avec ARCHITECTURE.md §6 : tous les conflits doivent être tranchés avant d'écrire ; journal et instantané propres à chaque appareil ; annulation sur la dernière fusion seulement.
+Export : opérations en CSV. Cache : ourlife-4c2.
+Reste de la 4c : épargne et projections, budgets par catégorie.

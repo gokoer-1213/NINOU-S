@@ -4,6 +4,8 @@ import {parseAmount,validDate,motifFor} from '../js/domain/validation.js';
 import {dueDates,pending} from '../js/domain/recurrence.js';
 import {close,ratios,closingError} from '../js/domain/closure.js';
 import {parseStatement,looksLike} from '../js/domain/statement.js';
+import {planMerge,resolve} from '../js/domain/merge.js';
+import {toCsv} from '../js/domain/export.js';
 import {period} from '../js/domain/dates.js';
 import {demoData} from '../js/demo/demo-data.js';
 const A=[['c','C','courant'],['a','P1','courant'],['b','P2','courant'],['e','C','epargne']].map(([id,titulaire,nature])=>({id,titulaire,nature,initial:0}));
@@ -35,5 +37,11 @@ export async function run(test){
     const b=parseStatement('Date Opération;Libellé;Solde;Solde\n03/12/2026;VIR;300,00;999.00')[0];return a.montant===-104250&&a.libelle==='CARTE; TEST'&&b.montant===30000&&b.date==='2026-12-03'});
   await test('deux achats identiques restent distincts',()=>{const l=parseStatement('date;label;amount\n2026-12-03;CAFE;-2,00\n2026-12-03;CAFE;-2,00');return l[0].key!==l[1].key});
   await test('saisie manuelle reconnue comme doublon',()=>!!looksLike({date:'2026-01-11',montant:30000},'c',[tr(30000,'a','c')]));
+  const v=(rev,ancetres,montant,extra)=>({id:'x',kind:'op',rev,ancetres,montant,...extra});
+  await test('fusion : ajout, mise à jour, version plus ancienne',()=>planMerge([],[v('1',[],1)]).add.length===1&&planMerge([v('1',[],1)],[v('2',['1'],2)]).update.length===1&&Object.values(planMerge([v('2',['1'],2)],[v('1',[],1)])).every(l=>!l.length));
+  await test('fusion : modifications ou suppression concurrentes = conflit',()=>planMerge([v('2',['1'],2)],[v('3',['1'],3)]).conflicts.length===1&&planMerge([v('2',['1'],2)],[v('3',['1'],2,{supprime:true})]).conflicts.length===1);
+  await test('fusion : même contenu, pas de conflit',()=>planMerge([v('a',[],5)],[v('b',[],5)]).converge[0].rev==='b');
+  await test('fusion : un conflit tranché ne revient pas',()=>{const c={local:v('2',['1'],2),remote:v('3',['1'],3)},r=resolve(c,true,'4');return planMerge([c.remote],[r]).update.length===1&&planMerge([r],[c.remote]).conflicts.length===0});
+  await test('export CSV : formules neutralisées',()=>toCsv([{date:'2026-01-01',type:'depense',montant:100,libelle:'=1+1'}],[]).includes('"\'=1+1"'));
   await test('périodes',()=>period('2026-05','trimestre').join()==='2026-04,2026-05,2026-06'&&period('2026-05','annee').length===12);
 }
