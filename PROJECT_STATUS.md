@@ -110,3 +110,9 @@ Cache en ligne : ourlife-4b.
 
 ## Prochaine étape
 Phase 4c : épargne et projections, import CSV/OFX, export, fusion entre appareils, budgets par catégorie.
+
+## Banques : BoursoBank (compte commun). Comptes personnels : à fournir.
+
+## Phase 4c, partie 1 : import CSV/OFX (code livré, à valider)
+Testé avec des fichiers fictifs seulement ; aucun vrai export BoursoBank essayé. Cache : ourlife-4c1.
+Reste de la 4c : export, fusion entre appareils, épargne et projections, budgets par catégorie.

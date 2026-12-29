@@ -3,6 +3,7 @@ import {balanceOf,indicators} from '../js/domain/accounts.js';
 import {parseAmount,validDate,motifFor} from '../js/domain/validation.js';
 import {dueDates,pending} from '../js/domain/recurrence.js';
 import {close,ratios,closingError} from '../js/domain/closure.js';
+import {parseStatement,looksLike} from '../js/domain/statement.js';
 import {period} from '../js/domain/dates.js';
 import {demoData} from '../js/demo/demo-data.js';
 const A=[['c','C','courant'],['a','P1','courant'],['b','P2','courant'],['e','C','epargne']].map(([id,titulaire,nature])=>({id,titulaire,nature,initial:0}));
@@ -29,5 +30,10 @@ export async function run(test){
   await test('ratio figé après clôture',()=>{const rev=(m,x,c)=>({type:'revenu',montant:x,compte:c,date:m+'-02'});
     const ops=[rev('2026-01',2400,'a'),rev('2026-01',1600,'b')],c=close(A,ops,'2026-01');
     ops.push(rev('2026-01',9999,'b'));return c.r===0.6&&ratios(A,ops,[c])('2026-01')===0.6&&closingError('2026-03',[...ops,rev('2026-02',1,'a')],[c],'2026-12')!==null});
+  await test('relevé OFX',()=>{const [x]=parseStatement('<STMTTRN><DTPOSTED>20261203<TRNAMT>-42.50<FITID>A1<NAME>CARTE TEST</STMTTRN>');return x.date==='2026-12-03'&&x.montant===-4250&&x.key==='A1|1'});
+  await test('relevé CSV, deux formats',()=>{const a=parseStatement('dateOp;dateVal;label;category;amount\n2026-12-03;2026-12-03;"CARTE; TEST";x;-1 042,50')[0];
+    const b=parseStatement('Date Opération;Libellé;Solde;Solde\n03/12/2026;VIR;300,00;999.00')[0];return a.montant===-104250&&a.libelle==='CARTE; TEST'&&b.montant===30000&&b.date==='2026-12-03'});
+  await test('deux achats identiques restent distincts',()=>{const l=parseStatement('date;label;amount\n2026-12-03;CAFE;-2,00\n2026-12-03;CAFE;-2,00');return l[0].key!==l[1].key});
+  await test('saisie manuelle reconnue comme doublon',()=>!!looksLike({date:'2026-01-11',montant:30000},'c',[tr(30000,'a','c')]));
   await test('périodes',()=>period('2026-05','trimestre').join()==='2026-04,2026-05,2026-06'&&period('2026-05','annee').length===12);
 }
