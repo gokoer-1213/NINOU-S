@@ -4,7 +4,7 @@ import {day} from '../domain/dates.js';
 import {balanceOf} from '../domain/accounts.js';
 import {planMerge,resolve,similar} from '../domain/merge.js';
 import {toCsv} from '../domain/export.js';
-const describe=r=>[r.supprime?'SUPPRIMÉ':'',{op:'Opération',compte:'Compte',recurrence:'Récurrence',cloture:'Clôture',categories:'Catégories',reglages:'Prénoms',article:'Produit',recette:'Recette',repas:'Repas',budgets:'Budgets',projet:'Projet',commande:'Commande Drive',drive:'Drive'}[r.kind]||r.kind,r.date&&r.kind==='op'?day(r.date):r.mois,r.libelle||r.nom||r.categorie||r.texte||r.url,r.coche?'coché':'',r.statut,r.affecte!=null?euro(r.affecte):'',r.montant!=null?euro(r.montant):'',r.kind==='reglages'?`${r.prenom1} / ${r.prenom2}`:'',r.kind==='categories'?r.depense.join(', '):''].filter(Boolean).join(' · ');
+const describe=r=>[r.supprime?'SUPPRIMÉ':'',{op:'Opération',compte:'Compte',recurrence:'Récurrence',cloture:'Clôture',categories:'Catégories',reglages:'Prénoms',article:'Produit',recette:'Recette',repas:'Repas',budgets:'Budgets',projet:'Projet',commande:'Commande Drive',sortie:'Sortie',animal:'Animal',soin:'Soin',drive:'Drive'}[r.kind]||r.kind,r.date&&r.kind==='op'?day(r.date):r.mois,r.libelle||r.nom||r.objet||r.categorie||r.texte||r.url,r.coche?'coché':'',r.statut,r.affecte!=null?euro(r.affecte):'',r.montant!=null?euro(r.montant):'',r.kind==='reglages'?`${r.prenom1} / ${r.prenom2}`:'',r.kind==='categories'?r.depense.join(', '):''].filter(Boolean).join(' · ');
 const stamp=records=>records.map(r=>r.rev).sort().join();
 export function fusionCards(store,db){
   const out=status(),preview=el('div'),secret=field('Phrase du fichier reçu');

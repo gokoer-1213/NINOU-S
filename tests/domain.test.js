@@ -11,6 +11,8 @@ import {monthsToReach} from '../js/domain/savings.js';
 import {progress,monthlyNeeded} from '../js/domain/goals.js';
 import {suggest} from '../js/domain/suggest.js';
 import catalogue from '../js/data/catalogue.js';
+import {insights} from '../js/domain/insights.js';
+import {nextDate} from '../js/views/animaux.js';
 import {period} from '../js/domain/dates.js';
 import {demoData} from '../js/demo/demo-data.js';
 const A=[['c','C','courant'],['a','P1','courant'],['b','P2','courant'],['e','C','epargne']].map(([id,titulaire,nature])=>({id,titulaire,nature,initial:0}));
@@ -54,5 +56,7 @@ export async function run(test){
   await test('projet : progression et effort mensuel',()=>{const p={objectif:120000,affecte:60000,echeance:'2027-06-01'};return progress(p)===0.5&&monthlyNeeded(p,'2026-12-29')===10000});
   await test('recettes du catalogue lisibles',()=>catalogue.every(r=>r.length===8&&r[6].split('|').every(parseIngredient)));
   await test('idées : variées, de saison, sans doublon',()=>{const l=suggest(catalogue,5,{maxMinutes:30,month:12,seed:3}),n={};l.forEach(r=>n[r[2]]=(n[r[2]]||0)+1);return l.length===5&&new Set(l).size===5&&l.every(r=>r[5]!=='ete')&&Math.max(...Object.values(n))<=2});
+  await test('assistant : budget dépassé signalé',()=>insights({accounts:A,ops:[dep(5000,'a')],budgets:{x:1000},recurrences:[],current:'2026-01'})[0].titre.includes('dépassé'));
+  await test('rappel annuel et fin de mois',()=>nextDate('2028-02-29',12)==='2029-02-28'&&nextDate('2026-01-31',1)==='2026-02-28');
   await test('périodes',()=>period('2026-05','trimestre').join()==='2026-04,2026-05,2026-06'&&period('2026-05','annee').length===12);
 }

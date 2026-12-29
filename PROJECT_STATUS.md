@@ -140,3 +140,15 @@ Testé dans Chromium uniquement.
 
 ## Prochaine étape
 Phase 7 : voyages et sorties.
+
+## Phases 7 à 11 (version 1.0 livrée, à valider sur iPhone, Mac et Windows)
+7 sorties (liste, calendrier, liens) · 8 animaux (fiches, photo, soins et rappels) · 9 assistant local · 10 attente après essais ratés, instantané de fusion effacé à la restauration, recherche de code à risque · 11 GUIDE.md.
+Testé dans Chromium : 44 tests verts et parcours par module. Aucun audit de sécurité indépendant.
+
+## À affiner (demandé au cahier des charges, pas encore fait)
+- Choix de la devise et du premier jour de la semaine
+- Renommer une catégorie ; date de débit différé ; avoir relié à une dépense
+- Budget réel des sorties et dépenses par animal reliés aux opérations
+- Prévisions de dépenses et bilans trimestriels ou annuels dans l'assistant
+- Réglage du délai de verrouillage ; renouvellement de la clé de données
+- Import Excel direct ; mise à jour de COUVERTURE.md et ARCHITECTURE.md

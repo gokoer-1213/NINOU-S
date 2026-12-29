@@ -7,6 +7,9 @@ import {lockScreen} from './views/lock.js';
 import {dashboard,resetDashboard} from './views/dashboard.js';
 import {courses} from './views/courses.js';
 import {projects} from './views/projets.js';
+import {outings} from './views/sorties.js';
+import {pets} from './views/animaux.js';
+import {assistant} from './views/assistant.js';
 import {finances} from './views/finances.js';
 import {parametres} from './views/parametres.js';
 import {startPwa} from './pwa.js';
@@ -32,7 +35,10 @@ async function render(){
   else if(id==='finances')view.append(finances(store));
   else if(id==='courses')view.append(courses(store));
   else if(id==='projets')view.append(projects(store));
-  else view.append(card('Bientôt ici',el('p',{textContent:text})));
+  else if(id==='sorties')view.append(outings(store));
+  else if(id==='animaux')view.append(pets(store));
+  else if(id==='assistant')view.append(assistant(store));
+  else if(id!=='parametres')view.append(card('Bientôt ici',el('p',{textContent:text})));
   if(id==='parametres')view.append(...parametres(store,db,render));
   if(id==='accueil'){const t=await db.meta('lastBackup');if(!t||Date.now()-t>6048e5)view.append(card('Sauvegarde à faire',el('p',{textContent:'Aucune sauvegarde depuis 7 jours. Allez dans les Paramètres.'})))}
   view.focus({preventScroll:true});scrollTo(0,0);

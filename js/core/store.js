@@ -45,7 +45,11 @@ export function createStore(db){
     },
     async unlock(secret){
       const h=await db.meta('header');checkHeader(h);
-      const {raw,kind}=await rawKey(h,secret),k=await C.dataKey(raw);
+      const fail=await db.meta('echecs')||{n:0,t:0},wait=fail.n<5?0:Math.min(300,2**(fail.n-4))*1000-(Date.now()-fail.t);
+      if(wait>0)throw Error(`Trop d’essais. Réessayez dans ${Math.ceil(wait/1000)} secondes.`);
+      let found;try{found=await rawKey(h,secret)}catch(e){await db.setMeta('echecs',{n:fail.n+1,t:Date.now()});throw e}
+      await db.setMeta('echecs',null);
+      const {raw,kind}=found,k=await C.dataKey(raw);
       data=await load(h,await db.records(),k);key=k;header=h;raw.fill(0);
       return kind;
     },
@@ -88,7 +92,7 @@ export function createStore(db){
       const items=[...(await load(h,body.records,k)).values()];
       return {header:h,records:body.records,items,date:body.date};
     },
-    async restore(b){await db.replaceAll(b.header,b.records);api.lock()}
+    async restore(b){await db.replaceAll(b.header,b.records);await db.setMeta('avantFusion',null);await db.setMeta('journal',[]);api.lock()}
   };
   return api;
 }

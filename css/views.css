@@ -12,3 +12,5 @@ button[aria-pressed=false]{background:var(--card);color:var(--ink)}
 .scroll{overflow-x:auto}td,th{padding:.2rem .6rem;text-align:right}
 .item{display:flex;align-items:center;gap:.3rem}.item span{flex:1;overflow-wrap:anywhere}.item button{min-width:44px;padding:0}.done span{text-decoration:line-through;color:var(--soft)}
 textarea{display:block;width:100%;font:1rem var(--font);border-radius:.6rem;background:var(--card);color:var(--ink)}a.button{display:inline-flex;align-items:center;text-decoration:none}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-bottom:1rem}.calendar span{padding:.4rem 0;border-radius:.5rem}.calendar .busy{background:var(--accent);color:var(--bg);font-weight:700}
+.pet{max-width:100%;border-radius:1rem}
