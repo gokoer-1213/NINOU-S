@@ -17,3 +17,11 @@ export function indicators(accounts: readonly Account[], ops: readonly Operation
   const epargne = sum(list, o => o.type !== 'transfert' ? 0 : (saving(o.vers) ? o.montant : 0) - (saving(o.compte) ? o.montant : 0));
   return { revenus, depenses, fixes, exceptionnelles, variables: depenses - fixes - exceptionnelles, epargne };
 }
+export function byCategory(ops: readonly Operation[], months: readonly string[]): Record<string, Cents> {
+  const out: Record<string, Cents> = {};
+  for (const o of ops) if (months.includes(monthOf(o.date)) && spent(o)) {
+    const c = o.categorie ?? 'Autres';
+    out[c] = (out[c] ?? 0) + spent(o);
+  }
+  return out;
+}
