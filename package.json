@@ -1,0 +1,1 @@
+{"name":"our-life-v2","private":true,"type":"module","scripts":{"test":"tsc --noEmit && vitest run"},"devDependencies":{"typescript":"5.9.3","vitest":"5.1.2"}}
